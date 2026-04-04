@@ -1,0 +1,33 @@
+{
+  "game": "Lakers vs Warriors",
+  "sport": "basketball",
+  "date": "2026-03-23",
+  "venue": "Crypto.com Arena, Los Angeles",
+  "events": [
+    {"timestamp": "00:00:00", "event_type": "game_start", "team": null, "player": null, "description": "Tip-off at center court, packed arena on its feet", "score": "0-0", "quarter": 1},
+    {"timestamp": "00:00:12", "event_type": "shot_made", "player": "LeBron James", "team": "Lakers", "description": "LeBron drives baseline, finishes reverse layup with left hand", "score": "2-0", "quarter": 1},
+    {"timestamp": "00:00:38", "event_type": "three_pointer", "player": "Stephen Curry", "team": "Warriors", "description": "Curry pulls up from 30 feet off the logo, pure cash", "score": "2-3", "quarter": 1},
+    {"timestamp": "00:01:05", "event_type": "foul", "player": "Draymond Green", "team": "Warriors", "description": "Flagrant foul on Anthony Davis driving to the basket", "score": "2-3", "quarter": 1},
+    {"timestamp": "00:01:20", "event_type": "free_throw_made", "player": "Anthony Davis", "team": "Lakers", "description": "Davis hits both free throws in stride", "score": "4-3", "quarter": 1},
+    {"timestamp": "00:02:14", "event_type": "dunk", "player": "Anthony Davis", "team": "Lakers", "description": "Davis catches the alley-oop from LeBron, thunderous two-handed slam over two defenders", "score": "6-3", "quarter": 1},
+    {"timestamp": "00:02:55", "event_type": "turnover", "player": "Klay Thompson", "team": "Warriors", "description": "Thompson loses the handle, LeBron swoops in on the loose ball", "score": "6-3", "quarter": 1},
+    {"timestamp": "00:03:10", "event_type": "fast_break", "player": "LeBron James", "team": "Lakers", "description": "LeBron pushes pace in transition, no-look pass to Reaves for the easy layup", "score": "8-3", "quarter": 1},
+    {"timestamp": "00:03:45", "event_type": "timeout", "team": "Warriors", "player": null, "description": "Warriors call 20-second timeout, crowd noise deafening", "score": "8-3", "quarter": 1},
+    {"timestamp": "00:04:20", "event_type": "three_pointer", "player": "Stephen Curry", "team": "Warriors", "description": "Out of timeout, Curry gets it in rhythm and hits the step-back three", "score": "8-6", "quarter": 1},
+    {"timestamp": "00:05:00", "event_type": "shot_missed", "player": "LeBron James", "team": "Lakers", "description": "LeBron's mid-range pull-up clips the back iron, Warriors rebound", "score": "8-6", "quarter": 1},
+    {"timestamp": "00:05:30", "event_type": "shot_made", "player": "Jonathan Kuminga", "team": "Warriors", "description": "Kuminga with the putback slam off the offensive glass", "score": "8-8", "quarter": 1},
+    {"timestamp": "00:06:15", "event_type": "shot_made", "player": "Austin Reaves", "team": "Lakers", "description": "Reaves drains the tough floater over Looney in the lane", "score": "10-8", "quarter": 1},
+    {"timestamp": "00:07:02", "event_type": "block", "player": "Anthony Davis", "team": "Lakers", "description": "Davis materializes out of nowhere — REJECTION on Curry's drive, ball into the stands!", "score": "10-8", "quarter": 1},
+    {"timestamp": "00:07:40", "event_type": "three_pointer", "player": "D'Angelo Russell", "team": "Lakers", "description": "Russell catches in the corner, no hesitation — three! Lakers extend the lead", "score": "13-8", "quarter": 2},
+    {"timestamp": "00:08:25", "event_type": "and_one", "player": "Stephen Curry", "team": "Warriors", "description": "Curry absorbs contact finishing the layup AND the foul, chance for three-point play", "score": "13-10", "quarter": 2},
+    {"timestamp": "00:09:00", "event_type": "free_throw_missed", "player": "Stephen Curry", "team": "Warriors", "description": "Curry's free throw spins out — Lakers ball, crowd erupts", "score": "13-10", "quarter": 2},
+    {"timestamp": "00:09:45", "event_type": "steal", "player": "LeBron James", "team": "Lakers", "description": "LeBron reads the pass perfectly, tips it clean, this could be a turning point", "score": "13-10", "quarter": 2},
+    {"timestamp": "00:10:30", "event_type": "three_pointer", "player": "LeBron James", "team": "Lakers", "description": "LeBron with the pull-up three from the break — BANG! King James putting on a show", "score": "16-10", "quarter": 2},
+    {"timestamp": "00:11:05", "event_type": "timeout", "team": "Warriors", "player": null, "description": "Warriors burn second timeout, Kerr huddling with the bench searching for answers", "score": "16-10", "quarter": 2},
+    {"timestamp": "00:11:50", "event_type": "run", "player": "Stephen Curry", "team": "Warriors", "description": "Curry goes on a personal 7-0 run: three-pointer, steal, and-one — Warriors within one", "score": "16-17", "quarter": 3},
+    {"timestamp": "00:12:40", "event_type": "shot_made", "player": "Anthony Davis", "team": "Lakers", "description": "Davis answers immediately with the post fadeaway — money!", "score": "18-17", "quarter": 3},
+    {"timestamp": "00:13:20", "event_type": "buzzer_beater", "player": "LeBron James", "team": "Lakers", "description": "LeBron James at the buzzer — HE GOT IT! Turnaround jumper at the horn gives Lakers the lead!", "score": "22-20", "quarter": 2},
+    {"timestamp": "00:14:00", "event_type": "halftime", "team": null, "player": null, "description": "Halftime — Lakers lead 22-20 in a barnburner first half", "score": "22-20", "quarter": 2},
+    {"timestamp": "00:22:10", "event_type": "game_winner", "player": "LeBron James", "team": "Lakers", "description": "LeBron James hits the walk-off fadeaway jumper! Lakers win! Pandemonium at Crypto.com Arena!", "score": "112-110", "quarter": 4}
+  ]
+}

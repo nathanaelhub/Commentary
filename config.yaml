@@ -1,0 +1,32 @@
+hume:
+  api_key: "${HUME_API_KEY}"
+  secret_key: "${HUME_SECRET_KEY}"
+  config_id: "${HUME_CONFIG_ID}"
+  websocket_url: "wss://api.hume.ai/v0/evi/chat"
+  sample_rate: 44100
+
+llm:
+  provider: "openai"      # or "anthropic" (requires valid ANTHROPIC_API_KEY)
+  model: "gpt-4o"
+  temperature: 0.85
+  max_tokens: 200
+
+rag:
+  chunk_size: 300
+  chunk_overlap: 50
+  top_k: 3
+  collection_name: "sports_commentary"
+  persist_directory: "data/rag_dataset"
+
+commentary:
+  style: "excited"        # excited | calm | dramatic
+  sport: "basketball"
+  voice_enabled: true
+  session_log_dir: "logs"
+  styles:
+    excited:
+      description: "High-energy, enthusiastic, fast-paced"
+    calm:
+      description: "Measured, analytical, smooth delivery"
+    dramatic:
+      description: "Intense, narrative-driven, epic moments"

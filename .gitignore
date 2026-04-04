@@ -1,0 +1,20 @@
+# Environment
+.env
+venv/
+__pycache__/
+*.pyc
+
+# IDE
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and audio output
+logs/
+data/rag_dataset/
+data/transcripts/
+
+# OS
+*.swp
+*.swo
+Thumbs.db
