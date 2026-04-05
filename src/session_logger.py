@@ -77,12 +77,12 @@ class CommentarySessionLogger:
 
     def _save(self):
         if self._filepath and self._session:
-            with open(self._filepath, "w") as f:
+            with open(self._filepath, "w", encoding="utf-8") as f:
                 json.dump(self._session, f, indent=2)
 
     def list_sessions(self) -> list[Path]:
         return sorted(self.log_dir.glob("session_*.json"), reverse=True)
 
     def load_session(self, filepath: str | Path) -> dict:
-        with open(filepath, "r") as f:
+        with open(filepath, "r", encoding="utf-8") as f:
             return json.load(f)

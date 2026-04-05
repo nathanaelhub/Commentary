@@ -44,13 +44,13 @@ class GameLogParser:
         return self
 
     def _load_json(self, path: Path):
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             data = json.load(f)
         self.game_meta = {k: v for k, v in data.items() if k != "events"}
         self.events = data.get("events", [])
 
     def _load_csv(self, path: Path):
-        with open(path, "r") as f:
+        with open(path, "r", encoding="utf-8") as f:
             reader = csv.DictReader(f)
             self.events = [dict(row) for row in reader]
 
