@@ -18,3 +18,10 @@ data/transcripts/
 *.swp
 *.swo
 Thumbs.db
+
+# Python venv
+.venv/
+
+# Audio artifacts from --no-play runs
+*.wav
+*.mp3
