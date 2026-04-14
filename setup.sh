@@ -1,23 +1,25 @@
 #!/bin/bash
-# setup.sh — moves Commentary project into ~/opt/LU/GRAD ASSIST/
-# Run this from wherever you saved the Commentary folder:
+# setup.sh — one-shot dev environment setup for Commentary.
 #   bash setup.sh
+set -euo pipefail
+cd "$(dirname "$0")"
 
-DEST=~/opt/LU/GRAD\ ASSIST/Commentary
+if [ ! -d .venv ]; then
+  echo "Creating virtualenv..."
+  python3 -m venv .venv
+fi
+source .venv/bin/activate
 
-if [ -d "$DEST" ]; then
-  echo "Directory already exists at $DEST"
-  echo "To overwrite, delete it first: rm -rf \"$DEST\""
-  exit 1
+echo "Installing dependencies..."
+pip install --quiet --upgrade pip
+pip install --quiet -r requirements.txt
+
+if [ ! -f .env ]; then
+  cp .env.example .env
+  echo "Created .env — add your HUME/OPENAI/ANTHROPIC keys (demo mode needs none)."
 fi
 
-mkdir -p ~/opt/LU/GRAD\ ASSIST/
-cp -r "$(dirname "$0")" "$DEST"
-echo "Project installed at: $DEST"
-echo ""
-echo "Next steps:"
-echo "  cd \"$DEST\""
-echo "  cp .env.example .env"
-echo "  pip install -r requirements.txt"
-echo "  python main.py --log data/sample_game_log.json --mode demo"
-echo "  streamlit run interfaces/app.py"
+echo
+echo "Done. Try it:"
+echo "  source .venv/bin/activate"
+echo "  python main.py --mode demo"
