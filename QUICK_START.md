@@ -3,11 +3,10 @@
 ## Installation (2 minutes)
 
 ```bash
-cd /sessions/gracious-admiring-euler/mnt/outputs/Commentary
-python -m venv venv
-source venv/bin/activate
-pip install -r requirements.txt
-cp .env.example .env
+git clone https://github.com/nathanaelhub/Commentary.git
+cd Commentary
+bash setup.sh          # creates .venv, installs deps, seeds .env
+source .venv/bin/activate
 ```
 
 ## Demo Mode (No API Keys Needed)
