@@ -280,13 +280,17 @@ def main():
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
-    ap.add_argument("--log", default="data/sample_game_log.json")
+    ap.add_argument("--log", default="data/sample_game_log.json",
+                    help="Path to a game-log JSON file (see data/sample_game_log.json)")
     ap.add_argument("--mode", choices=["demo", "voice", "live"], default="demo",
                     help="demo=text only, voice=template+Hume TTS, live=LLM+Hume TTS")
-    ap.add_argument("--style", choices=["excited", "calm", "dramatic"], default="excited")
-    ap.add_argument("--provider", choices=["anthropic", "openai"], default="openai")
+    ap.add_argument("--style", choices=["excited", "calm", "dramatic"], default="excited",
+                    help="Commentary energy (default: excited)")
+    ap.add_argument("--provider", choices=["anthropic", "openai"], default="openai",
+                    help="LLM provider for live mode (default: openai)")
     ap.add_argument("--youtube-id", help="YouTube video ID (live mode)")
-    ap.add_argument("--delay", type=float, default=1.5)
+    ap.add_argument("--delay", type=float, default=1.5,
+                    help="Seconds between plays (default: 1.5)")
     ap.add_argument("--no-play", action="store_true", help="Save audio files without playing them")
     args = ap.parse_args()
 
