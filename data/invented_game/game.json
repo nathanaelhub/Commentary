@@ -1,0 +1,216 @@
+{
+ "game": {
+  "id": 9000001,
+  "date": "2026-01-14",
+  "season": 2025,
+  "status": "Final",
+  "status_state": "final",
+  "period": 4,
+  "time": "Final",
+  "datetime": "2026-01-15T03:30:00.000Z",
+  "postseason": false,
+  "home_team_score": 114,
+  "visitor_team_score": 112,
+  "home_team": {
+   "id": 9001,
+   "conference": "East",
+   "division": "Atlantic",
+   "city": "Harbor City",
+   "name": "Herons",
+   "full_name": "Harbor City Herons",
+   "abbreviation": "HCH"
+  },
+  "visitor_team": {
+   "id": 9002,
+   "conference": "West",
+   "division": "Pacific",
+   "city": "Mesa Ridge",
+   "name": "Comets",
+   "full_name": "Mesa Ridge Comets",
+   "abbreviation": "MRC"
+  }
+ },
+ "players": [
+  {
+   "id": 900101,
+   "first_name": "Dario",
+   "last_name": "Velmont",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900102,
+   "first_name": "Tobin",
+   "last_name": "Ashgrove",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900103,
+   "first_name": "Malik",
+   "last_name": "Thornbury",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900104,
+   "first_name": "Idris",
+   "last_name": "Quillfeather",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900105,
+   "first_name": "Soren",
+   "last_name": "Halloway",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900106,
+   "first_name": "Cass",
+   "last_name": "Pemberwick",
+   "position": "",
+   "team": {
+    "id": 9001,
+    "conference": "East",
+    "division": "Atlantic",
+    "city": "Harbor City",
+    "name": "Herons",
+    "full_name": "Harbor City Herons",
+    "abbreviation": "HCH"
+   }
+  },
+  {
+   "id": 900201,
+   "first_name": "Jonah",
+   "last_name": "Brightwater",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  },
+  {
+   "id": 900202,
+   "first_name": "Elias",
+   "last_name": "Thornbury",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  },
+  {
+   "id": 900203,
+   "first_name": "Kofi",
+   "last_name": "Larkspur",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  },
+  {
+   "id": 900204,
+   "first_name": "Nico",
+   "last_name": "Vandermoor",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  },
+  {
+   "id": 900205,
+   "first_name": "Theo",
+   "last_name": "Castellane",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  },
+  {
+   "id": 900206,
+   "first_name": "Bram",
+   "last_name": "Winterbourne",
+   "position": "",
+   "team": {
+    "id": 9002,
+    "conference": "West",
+    "division": "Pacific",
+    "city": "Mesa Ridge",
+    "name": "Comets",
+    "full_name": "Mesa Ridge Comets",
+    "abbreviation": "MRC"
+   }
+  }
+ ],
+ "lineups": []
+}
