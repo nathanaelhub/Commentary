@@ -71,7 +71,7 @@ async def record(
                     final_at = clock.now()
                     say("Final. Recording five more minutes for late changes.")
 
-            plays = await _plays(client, game_id)
+            plays = await fetch_plays(client, game_id)
             writer.poll(clock.now(), plays)
             if failures:
                 say("The feed is back.")
@@ -85,9 +85,7 @@ async def record(
             failures += 1
             if failures == 1:
                 say(f"{error} Trying again.")
-            wait = min(SLOWEST_RETRY_SECONDS, POLL_SECONDS * 2**failures)
-            if error.retry_after is not None:
-                wait = max(POLL_SECONDS, error.retry_after)
+            wait = retry_wait(failures, error)
 
         if final_at is not None and clock.now() - final_at >= AFTER_FINAL_SECONDS:
             say("Done.")
@@ -95,7 +93,7 @@ async def record(
         await clock.sleep(wait)
 
 
-async def _plays(client: Client, game_id: int) -> list[dict]:
+async def fetch_plays(client: Client, game_id: int) -> list[dict]:
     try:
         return await client.plays(game_id)
     except FeedError as error:
@@ -103,6 +101,13 @@ async def _plays(client: Client, game_id: int) -> list[dict]:
         if error.code == 404:
             return []
         raise
+
+
+def retry_wait(failures: int, error: FeedError) -> float:
+    """Seconds to wait after this many failures in a row."""
+    if error.retry_after is not None:
+        return max(POLL_SECONDS, error.retry_after)
+    return min(SLOWEST_RETRY_SECONDS, POLL_SECONDS * 2**failures)
 
 
 def describe(game: dict) -> str:

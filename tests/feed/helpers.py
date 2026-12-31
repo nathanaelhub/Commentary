@@ -1,5 +1,7 @@
 """Small raw plays in the shape the feed sends."""
 
+import asyncio
+
 HOME = {"id": 1, "city": "Harbor City", "name": "Herons", "abbreviation": "HCH"}
 AWAY = {"id": 2, "city": "Mesa Ridge", "name": "Comets", "abbreviation": "MRC"}
 
@@ -43,3 +45,20 @@ def raw_game(state="in_progress", **changes):
 
 def raw_player(player_id, first, last, team=HOME):
     return {"id": player_id, "first_name": first, "last_name": last, "team": team}
+
+
+async def collect(feed, clock, seconds):
+    """Listen for a while. Returns [(when heard, item)] and whether the feed ended."""
+    heard = []
+
+    async def listen():
+        async for item in feed.batches():
+            heard.append((clock.now(), item))
+
+    task = asyncio.create_task(listen())
+    await clock.run_for(seconds)
+    finished = task.done()
+    if finished:
+        task.result()
+    task.cancel()
+    return heard, finished
