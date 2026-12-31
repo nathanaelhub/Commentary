@@ -29,6 +29,7 @@ let connected = false;
 let failedTries = 0;
 let run = null; // which game the page is showing
 let running = false;
+let game = null;
 let busy = false; // a Start or Stop is on its way
 const lines = new Map(); // id -> {line, row}, where row is null until it is spoken
 const problems = new Map(); // part -> message
@@ -103,7 +104,8 @@ const handlers = {
     problems.clear();
     for (const status of message.statuses) if (!status.ok) problems.set(status.part, status.message);
     showProblems();
-    showGame(message.game);
+    game = message.game;
+    showGame();
     showScore(message.scoreboard);
     showControls();
   },
@@ -111,6 +113,7 @@ const handlers = {
   ended() {
     running = false;
     setText("action", "The game is over.");
+    showGame();
     showControls();
   },
 
@@ -139,7 +142,7 @@ const handlers = {
   scoreboard: showScore,
 
   status({ part, ok, message }) {
-    if (ok && problems.delete(part)) showRecovered(`${PARTS[part]}: ${message}`);
+    if (ok && problems.delete(part)) showRecovered(`${PARTS[part]}: ${message || "Working again."}`);
     if (!ok) problems.set(part, message);
     showProblems();
   },
@@ -274,7 +277,7 @@ function showControls() {
   setText("sound-hint", hint);
 }
 
-function showGame(game) {
+function showGame() {
   $("away-name").textContent = game ? teamName(game.away) : "Away";
   $("home-name").textContent = game ? teamName(game.home) : "Home";
   let text = "";
@@ -491,7 +494,7 @@ $("follow").addEventListener("change", (event) => {
   chooseLine(event.target.checked || !latest ? null : Number(latest.dataset.id));
 });
 $("read-aloud").addEventListener("change", (event) => {
-  $("transcript").setAttribute("aria-live", event.target.checked ? "polite" : "off");
+  $("transcript-log").setAttribute("aria-live", event.target.checked ? "polite" : "off");
 });
 setInterval(reportPlayback, REPORT_EVERY);
 loadGames();

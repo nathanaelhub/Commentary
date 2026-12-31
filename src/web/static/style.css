@@ -70,12 +70,13 @@ section {
 
 main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr); /* not wider than the screen, whatever is inside */
   gap: 1rem;
   margin-top: 1rem;
 }
 
 section {
-  min-width: 0; /* lets long words wrap instead of widening the page */
+  grid-template-columns: minmax(0, 1fr);
   padding: 1rem;
   border-radius: 0.5rem;
   background: var(--panel);
@@ -202,7 +203,7 @@ ul {
 
 #transcript li {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 0.75rem;
   align-items: center;
   padding: 0.5rem;
@@ -263,7 +264,7 @@ blockquote {
 
 @media (min-width: 50rem) {
   main {
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   }
 }
 

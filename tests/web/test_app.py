@@ -217,7 +217,7 @@ async def test_real_server_drops_a_browser_that_stops_reading(hub, booth):
                 except OSError:
                     await asyncio.sleep(0.02)
             await slow.send(json.dumps({"type": "listen", "on": True}))
-            while hub.position(1) is None:
+            while hub.position(1) is None:  # noqa: ASYNC110 (the hub has no event for this)
                 await asyncio.sleep(0.01)
             hub.begin(GAME)
             for _ in range(300):

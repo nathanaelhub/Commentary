@@ -56,7 +56,9 @@
         <input id="read-aloud" type="checkbox">
         Have my screen reader announce new lines
       </label>
-      <ol id="transcript" role="log" aria-live="off" aria-labelledby="transcript-heading"></ol>
+      <div id="transcript-log" role="log" aria-live="off" aria-labelledby="transcript-heading">
+        <ol id="transcript"></ol>
+      </div>
       <p id="transcript-empty">Nothing said yet.</p>
     </section>
 
