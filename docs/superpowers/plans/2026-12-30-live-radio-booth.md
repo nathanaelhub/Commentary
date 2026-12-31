@@ -143,7 +143,7 @@ Tests: `test_live_and_replay_give_identical_events`, `test_renumbering_gives_no_
 
 ### B. Voice (`feat/voice`, `src/voice/`, `scripts/voice_test.py`)
 
-`FakeVoice(clock)` (silent, 2.7 words a second); `measure(pcm: bytes, rate: int, baseline: Baseline) -> float`; adapters for Inworld TTS-2, ElevenLabs v4 Turbo and local Qwen3-TTS.
+`FakeVoice(clock)` (silent, 2.7 words a second); `measure(pcm: bytes, rate: int, baseline: Baseline) -> float`, in plain numpy; adapters for Inworld TTS-2, ElevenLabs v4 Turbo and local Qwen3-TTS.
 
 - Voice test: the same 10 lines, 2 announcers, each candidate, saved to git-ignored `recordings/voice-test/` with time to first sound. File names hide the service so the owner picks blind.
 - The lead security-checks Qwen3-TTS and mlx-audio first; the agent installs neither before that.

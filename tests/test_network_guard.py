@@ -24,4 +24,6 @@ async def test_local_connections_still_work():
     port = server.sockets[0].getsockname()[1]
     _, writer = await asyncio.open_connection("127.0.0.1", port)
     writer.close()
+    await writer.wait_closed()
     server.close()
+    await server.wait_closed()
