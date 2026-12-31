@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Radio booth</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/style.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Radio booth</h1>
+    <p>Two AI announcers call an NBA game from its play-by-play.</p>
+  </header>
+
+  <main>
+    <section aria-labelledby="game-heading">
+      <h2 id="game-heading">Game</h2>
+      <div class="controls">
+        <label for="games">Choose a game</label>
+        <select id="games"><option value="">Loading games…</option></select>
+        <button id="refresh" type="button">Refresh list</button>
+        <button id="start-stop" type="button" class="main">Start</button>
+        <button id="sound" type="button">Turn on sound</button>
+      </div>
+      <p id="on-air"></p>
+      <!-- Each of these is read aloud when it changes, so they change only when needed. -->
+      <p id="connection" class="problem" role="status"></p>
+      <p id="action" role="status"></p>
+      <p id="sound-hint" class="hint" role="status"></p>
+      <ul id="problems" class="problem" role="status" aria-label="Problems"></ul>
+      <p id="recovered" role="status"></p>
+      <noscript><p class="problem">This page needs JavaScript.</p></noscript>
+    </section>
+
+    <section aria-labelledby="score-heading">
+      <h2 id="score-heading">Score</h2>
+      <dl id="score">
+        <div><dt id="away-name">Away</dt><dd id="away-score">–</dd></div>
+        <div><dt id="home-name">Home</dt><dd id="home-score">–</dd></div>
+      </dl>
+      <p id="game-clock">No score yet.</p>
+      <p id="unconfirmed" class="hint" hidden>
+        Score not confirmed yet. The feed may have the two teams the wrong way round.
+      </p>
+    </section>
+
+    <section id="transcript-section" aria-labelledby="transcript-heading">
+      <h2 id="transcript-heading">Transcript</h2>
+      <p id="transcript-help" class="quiet">
+        Choose “Why?” to see what is behind a line. The up and down arrow keys move between lines.
+      </p>
+      <label class="check">
+        <input id="read-aloud" type="checkbox">
+        Have my screen reader announce new lines
+      </label>
+      <div id="transcript-log" role="log" aria-live="off" aria-labelledby="transcript-heading">
+        <ol id="transcript"></ol>
+      </div>
+      <p id="transcript-empty">Nothing said yet.</p>
+    </section>
+
+    <section id="why" aria-labelledby="why-heading">
+      <h2 id="why-heading">Why it said this</h2>
+      <label class="check">
+        <input id="follow" type="checkbox" checked>
+        Follow the latest line
+      </label>
+      <p id="why-empty">Nothing said yet.</p>
+      <div id="why-details" hidden>
+        <blockquote id="why-text"></blockquote>
+        <dl>
+          <dt>Play</dt><dd id="why-play"></dd>
+          <dt>Priority</dt><dd id="why-priority"></dd>
+          <dt>Source</dt><dd id="why-source"></dd>
+          <dt>Fact check</dt><dd id="why-check"></dd>
+          <dt>Facts used</dt><dd id="why-facts"></dd>
+          <dt>Voice excitement</dt><dd id="why-excitement"></dd>
+        </dl>
+      </div>
+    </section>
+
+    <section aria-labelledby="excitement-heading">
+      <h2 id="excitement-heading">Announcer’s excitement</h2>
+      <p class="quiet">
+        Measured from the announcer’s voice: its pitch, loudness and pace. It is not the crowd.
+      </p>
+      <svg id="chart" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+        <line class="grid" x1="0" y1="50" x2="400" y2="50"></line>
+        <polyline id="chart-line" points=""></polyline>
+      </svg>
+      <p id="excitement">Nothing measured yet.</p>
+    </section>
+  </main>
+</body>
+</html>
