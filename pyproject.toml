@@ -1,0 +1,42 @@
+[project]
+name = "commentary"
+version = "0.1.0"
+description = "A live AI radio booth for NBA games"
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "anthropic>=2.25,<3",
+    "fastapi>=0.170",
+    "httpx>=0.29",
+    "python-dotenv>=1.2",
+    "rich>=13",
+    "uvicorn[standard]>=0.58",
+]
+
+[dependency-groups]
+dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "ruff>=0.17"]
+audio = ["librosa>=1.1", "numpy>=2.6"]
+
+[tool.uv]
+package = false
+default-groups = ["dev", "audio"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# Old prototype files, removed when the new app replaces them.
+extend-exclude = [
+    "src/commentary_engine.py",
+    "src/inflection_tracker.py",
+    "src/log_parser.py",
+    "src/session_logger.py",
+]
+
+[tool.ruff.lint]
+select = ["ASYNC", "B", "E", "F", "I", "RUF", "UP"]

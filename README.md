@@ -1,30 +1,32 @@
-# Commentary — AI Sports Commentator
+# Commentary
 
-An AI-powered sports commentary tool that takes a game event log and produces live voiced commentary using Hume EVI, with RAG-based style grounding from real sports transcripts.
+A live AI radio booth for NBA games: pick a game, and two AI announcers call it from
+the play-by-play data.
 
-## Features
-- Parses structured game event logs (JSON)
-- Generates commentary using LLM (Anthropic Claude or OpenAI)
-- Voices commentary via Hume EVI with emotional prosody
-- RAG pipeline pulls style from real sports broadcast transcripts
-- Streamlit dashboard: live feed, timeline, log viewer, RAG explorer, settings
+**This is being rebuilt.** The first version read a hand-typed list of plays and used a
+voice service that has since closed. The new version will follow real games. Today only
+the text demo runs.
 
-## Quick Start
-1. Copy `.env.example` to `.env` and fill in your credentials
-2. `pip install -r requirements.txt`
-3. Demo mode: `python main.py --log data/sample_game_log.json --mode demo`
-4. Dashboard: `streamlit run interfaces/app.py`
+- [Design](docs/superpowers/specs/2026-12-28-live-radio-booth-design.md)
+- [Build plan](docs/superpowers/plans/2026-12-30-live-radio-booth.md)
 
-## Credential Requirements
-- `HUME_API_KEY` — required for voice output
-- `HUME_SECRET_KEY` — required for voice output
-- `HUME_CONFIG_ID` — your Hume EVI config
-- `ANTHROPIC_API_KEY` — required for commentary generation (or use OpenAI)
-- `OPENAI_API_KEY` — optional (alternative LLM + embeddings)
+## Stack
 
-## Works Offline (no credentials needed)
-- Demo mode with mock commentary
-- Game log parsing
-- RAG index building (with local embeddings via ChromaDB)
-- Session logging
-- Streamlit dashboard (limited features)
+Python 3.13, FastAPI, Claude for the words. The voice is chosen by a listening test.
+
+## Run
+
+Needs [uv](https://docs.astral.sh/uv/).
+
+```bash
+bash setup.sh
+uv run python main.py    # text demo, no keys
+```
+
+## Check
+
+```bash
+uv run ruff check .
+uv run ruff format --check .
+uv run pytest            # no keys, outside network blocked
+```

@@ -1,25 +1,14 @@
 #!/bin/bash
-# setup.sh — one-shot dev environment setup for Commentary.
+# setup.sh: set up a development environment. Needs uv (https://docs.astral.sh/uv/).
 #   bash setup.sh
 set -euo pipefail
 cd "$(dirname "$0")"
 
-if [ ! -d .venv ]; then
-  echo "Creating virtualenv..."
-  python3 -m venv .venv
-fi
-source .venv/bin/activate
-
-echo "Installing dependencies..."
-pip install --quiet --upgrade pip
-pip install --quiet -r requirements.txt
+uv sync --locked
 
 if [ ! -f .env ]; then
   cp .env.example .env
-  echo "Created .env — add your HUME/OPENAI/ANTHROPIC keys (demo mode needs none)."
+  echo "Created .env. The demo and the tests need no keys."
 fi
 
-echo
-echo "Done. Try it:"
-echo "  source .venv/bin/activate"
-echo "  python main.py --mode demo"
+echo "Done. Try: uv run python main.py"
