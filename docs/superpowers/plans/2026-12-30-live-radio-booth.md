@@ -102,6 +102,9 @@ Sink:   async send(item: Line | AudioChunk | Scoreboard | LineState | Excitement
 
 **Create:** `src/feed/client.py`, `src/feed/record.py`, `src/feed/recording.py`, `src/feed/report.py`, `src/feed/mark.py`, `scripts/make_invented_game.py`, `data/invented_game/`
 
+Also `src/feed/parse.py` and `src/feed/match.py`: the report needs to read plays and spot
+changes, so they are built here and agent A builds on them.
+
 **Recording format**, shared by real and invented games: a folder with `game.json` (raw game and players) and `polls.jsonl.gz`. Each poll is its own gzip member holding `{"arrived_at", "plays": [raw]}`, `{"arrived_at", "same": true}` or `{"arrived_at", "error"}`, so a crash loses at most one line and unchanged polls cost almost nothing.
 
 ```python
@@ -118,7 +121,7 @@ summarise(folder: Path) -> FeedReport
 - Marker: `python -m src.feed.mark FOLDER`. The viewer presses Enter on seeing a basket, then types the score; the report matches it to the feed by score.
 - Report: delay (median, 90th percentile, worst), new plays per poll, edits, removals, `order` shifts, empty clocks, unknown players, score-side mismatches, participant order on assisted baskets, and every play type seen with its count.
 
-**Invented game:** the last 6 game-minutes of a close fourth quarter, about 70 plays over about 12 real minutes. The script computes scores from the plays. It must contain: every P3 kind; a batch of 5 plays; a changed scorer; an overturned basket; an early score correction; an `order` renumbering; an empty clock and a `53.4` clock; a play arriving 40 s late; an empty poll and an error; a silence over 10 s; two players with one surname; a player missing from the roster.
+**Invented game:** the last 6 game-minutes of a close fourth quarter, 56 plays over about 12 real minutes. The script computes scores from the plays. It must contain: every P3 kind; a batch of 5 plays; a changed scorer; an overturned basket; an early score correction; an `order` renumbering; an empty clock and a `53.4` clock; a play arriving 40 s late; an empty poll and an error; a silence over 10 s; two players with one surname; a player missing from the roster.
 
 - [ ] Tests first: `test_half_written_last_poll_is_ignored`, `test_unchanged_poll_is_stored_as_same`, `test_rate_limit_waits_retry_after`, `test_key_never_appears_in_errors_or_files`, `test_recorder_stops_five_minutes_after_final`, `test_invented_scores_add_up`, `test_invented_game_contains_every_required_case`, `test_report_counts_match_invented_game`, `test_mark_matches_by_score`.
 - [ ] Implement, PR, green CI, ask the owner to merge.
@@ -129,7 +132,7 @@ Each gets its own worktree (`.worktrees/<lane>`) and branch, this plan and the s
 
 ### A. Feed (`feat/feed`, `src/feed/`)
 
-`parse_play(raw: dict) -> Play`; `Differ.update(plays: list[Play]) -> list[GameEvent]`; `LiveFeed(client, game_id, clock)` and `ReplayFeed(folder, clock)`, both implementing `Feed`.
+Uses `parse_play`, `compare` and `PollFilter` from Task 3. `Differ.update(plays: list[Play]) -> list[GameEvent]`; `LiveFeed(client, game_id, clock)` and `ReplayFeed(folder, clock)`, both implementing `Feed`.
 
 - Match on content first (period, clock, type, participants, wallclock), pairing repeats in order, then on `order`. A play whose `order` alone changed produces nothing.
 - When only running scores change, emit one `changed` event, on the earliest affected play.

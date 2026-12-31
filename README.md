@@ -23,6 +23,20 @@ bash setup.sh
 uv run python main.py    # text demo, no keys
 ```
 
+## Record a game
+
+Needs a [balldontlie](https://www.balldontlie.io) key with NBA play-by-play in `.env`.
+Recordings stay on your machine, in `recordings/`.
+
+```bash
+uv run python -m src.feed.record --list 2026-12-31       # find the game id
+caffeinate -i uv run python -m src.feed.record GAME_ID   # record; keeps a Mac awake
+uv run python -m src.feed.mark GAME_ID                   # mark baskets as you watch
+uv run python -m src.feed.report GAME_ID                 # how late, how lumpy
+```
+
+Try the report without a key: `uv run python -m src.feed.report data/invented_game`
+
 ## Check
 
 ```bash
