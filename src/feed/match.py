@@ -43,6 +43,7 @@ def compare(before: list[Play], after: list[Play]) -> Diff:
             diff.matched.append((left_over.pop(play.order), play))
         else:
             diff.new.append(play)
+    _pair_moved_edits(diff, left_over)
     diff.removed = sorted(left_over.values(), key=lambda p: p.order)
 
     diff.matched.sort(key=lambda pair: pair[1].order)
@@ -54,6 +55,20 @@ def compare(before: list[Play], after: list[Play]) -> Diff:
         if old.order != new.order:
             diff.shifted.append((old, new))
     return diff
+
+
+def _pair_moved_edits(diff: Diff, left_over: dict[int, Play]) -> None:
+    """Find plays edited and renumbered in one go: same type at the very same instant."""
+    for play in list(diff.new):
+        same = [
+            old
+            for old in left_over.values()
+            if play.wallclock is not None
+            and (old.period, old.type, old.wallclock) == (play.period, play.type, play.wallclock)
+        ]
+        if len(same) == 1:
+            diff.matched.append((left_over.pop(same[0].order), play))
+            diff.new.remove(play)
 
 
 def _content(play: Play) -> tuple:
