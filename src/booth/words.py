@@ -166,7 +166,7 @@ CLAIMS = {
         "sets up", "lob(?:s|bed)?", "find(?:s)?", "found", "pass(?:es|ed)?", "help", "helper",
         "delivery"),
     "correction": _any("correction", "wiped", "taken off", "comes off", "came off", "belongs?"),
-    "recap": _any("ago", "earlier", "missed it"),
+    "recap": _any("moments ago", "ago", "earlier", "missed it"),
 }  # fmt: skip
 
 # If a play makes one claim, these other claims' words are fine too.
@@ -239,17 +239,16 @@ EVERYDAY = frozenset(
 )
 
 STARTERS = frozenset(
-    """a absolutely ah all alley an and at away back bang basket beautiful big blocked boom
-    bottom bucket buckets but by called can cash caught check clean cold confident cool correction
+    """a absolutely ah all alley an and at away back bang basket beautiful big blocked boom bottom
+    bucket buckets but by called can cash caught check clean cold confident cool correction
     count crisp denied down downtown drained driving drives earlier easy end every fast fine for
     foul free from game get gets give giveaway gone good got great guess half halftime hammer
-    hammered
-    he hear here how huge i in inside into is it its job just knocked laid last late lead let level
-    long look looks lovely missed moments my nice no not nothing now of off oh on open or out over
-    perfect picked pinpoint plain play pretty pulls pure quick quiet rejected right rises rising
-    second shot simple slam slammed smooth so soft splash steal stolen strong stripped substitution
-    sweet swish take takes textbook that the then there these they this throws thunderous tied tight
-    time timeout to tonight too tough triple trouble turnover two unbelievable up wait way we
-    welcome
-    well what when whistle who with wow yes you""".split()
+    hammered he hear here how huge i in inside into is it its job just knocked laid last late
+    lead let level long look looks lovely missed moments my nice no not nothing now of off oh on
+    open or out over perfect picked pinpoint plain play pretty pulls pure quick quiet rebound
+    rejected right rises rising second shot simple slam slammed smooth so soft splash steal
+    stolen strong stripped substitution sweet swish take takes textbook that the then there
+    these they this throws throwdown thunderous tied tight time timeout to tonight too tough
+    triple trouble turnover two unbelievable up wait way we welcome well what when whistle who
+    with wow yes you""".split()
 )

@@ -113,7 +113,7 @@ def out_of_date(brief: Brief, state: GameState, texts: tuple[str, ...] = ()) -> 
             now = fact_beat(facts[beat.fact_id]) if beat.fact_id in facts else None
         if now is None:
             return "The feed no longer has this play or fact."
-        if now.kind != beat.kind or not beat.claims <= now.claims:
+        if now.kind != beat.kind or not beat.claims - {"recap"} <= now.claims:
             return "The feed now describes this play differently."
         used = set(SLOT.findall(texts[place])) if texts else set(beat.slots)
         if wrong := next((s for s in used if now.slots.get(s) != beat.slots[s]), None):

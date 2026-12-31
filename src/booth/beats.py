@@ -90,11 +90,10 @@ def play_beat(state: GameState, key: int, *, current: bool = True) -> Beat | Non
     if kind == "period_end" and play.period == 2:
         claims.add("halftime")
 
-    required = {main} & slots.keys() or {"team"} & slots.keys()
-    if not required and "player_out" in slots:
-        required = {"player_out"}
+    who = next((s for s in (main, "player_out", "team") if s in slots), None)
+    required = frozenset({who} if who else ())
     details = frozenset(name for name, words in DETAILS.items() if words.search(_words(play)))
-    return Beat(kind, slots, frozenset(required), frozenset(claims), details, key)
+    return Beat(kind, slots, required, frozenset(claims), details, key)
 
 
 def scene_beat(state: GameState) -> Beat | None:
