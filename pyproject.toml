@@ -8,18 +8,18 @@ dependencies = [
     "anthropic>=2.25,<3",
     "fastapi>=0.170",
     "httpx>=0.29",
+    "numpy>=2.6",
     "python-dotenv>=1.2",
     "rich>=13",
     "uvicorn[standard]>=0.58",
+    "websockets>=17",
 ]
 
 [dependency-groups]
 dev = ["pytest>=9.2", "pytest-asyncio>=1.5", "ruff>=0.17"]
-audio = ["librosa>=1.1", "numpy>=2.6"]
 
 [tool.uv]
 package = false
-default-groups = ["dev", "audio"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
