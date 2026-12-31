@@ -1,9 +1,20 @@
 """Passes what the booth sends to every open browser tab, and hears back from them.
 
-Messages to the browser are JSON text, except sound, which is binary: the line id as 4
-bytes (unsigned, little-endian), then mono signed 16-bit little-endian PCM. WebSocket
-messages arrive in order, so `audio_start` before a line's first sound gives its sample
-rate and `audio_end` after its last says there is no more.
+To the browser, as JSON text with a `type`:
+    snapshot     run, running, game, scoreboard, lines, statuses. Replaces everything shown.
+    line         the `Line` fields, plus state and excitement (None until measured)
+    line_state, scoreboard, excitement, status    the fields of the shared type
+    audio_start  line_id, sample_rate. Comes before a line's first sound.
+    audio_end    line_id. There is no more sound for this line.
+    sound        on (this tab plays the sound), elsewhere (another one does)
+    ended        the game ended by itself. The last line may play out.
+Sound is binary: the line id as 4 bytes (unsigned, little-endian), then mono signed 16-bit
+little-endian PCM. Messages arrive in order, and a line keeps one sample rate throughout.
+
+From the browser, as JSON text:
+    listen       on. Asks for the sound, or gives it up.
+    position     run, line_id, seconds
+    alive        nothing to report, but still here
 
 Only one tab plays sound at a time, the one that asked most recently. Two would echo, and
 the booth needs one answer to "how far has this line played?".
