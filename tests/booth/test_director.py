@@ -3,11 +3,30 @@ from dataclasses import replace
 import pytest
 
 from src.booth.beats import clock_words
+from src.booth.booth import Booth
+from src.booth.check import out_of_date
 from src.booth.director import Director
 from src.booth.plays import classify
 from src.booth.state import GameState
-from src.types import Priority
-from tests.booth.helpers import INFO, basket, batch, changed, dunk, new, play, removed
+from src.clock import ManualClock
+from src.types import Batch, Priority
+from tests.booth.helpers import (
+    INFO,
+    FakeSink,
+    FakeVoice,
+    NoWriter,
+    ScriptedFeed,
+    basket,
+    batch,
+    changed,
+    dunk,
+    invented_game,
+    invented_info,
+    new,
+    play,
+    removed,
+    run,
+)
 
 BIG, NORMAL, MINOR, FILLER = Priority.BIG, Priority.NORMAL, Priority.MINOR, Priority.FILLER
 THREE = "Dario Velmont makes three point jumper"
@@ -159,3 +178,24 @@ def test_no_filler_while_the_score_is_unconfirmed():
 )
 def test_clock_is_put_into_words(seconds, words):
     assert clock_words(seconds) == words
+
+
+async def test_joining_a_finished_game_gives_the_result():
+    final = play("End of Game", "End Game", order=2, period=4, clock=0.0, team_id=None)
+    final = replace(final, home_score=100, away_score=98)
+    sink = FakeSink(clock := ManualClock(0.0))
+    feed = ScriptedFeed(clock, [batch(new(1, final), snapshot=True)])
+    await run(clock, Booth(feed, NoWriter(), FakeVoice(clock), sink, clock), 30)
+    assert "The Herons beat the Comets" in sink.said()[0]
+
+
+def test_a_rebuilt_brief_is_never_out_of_date():
+    """The booth rebuilds a brief until it is up to date, so it would otherwise hang."""
+    items, _ = invented_game()
+    director, briefs = Director(invented_info()), []
+    for item in items:
+        if isinstance(item, Batch):
+            briefs += director.next(item)
+            for rebuilt in filter(None, map(director.rebrief, briefs)):
+                assert out_of_date(rebuilt, director.state) is None
+    assert len(briefs) > 20

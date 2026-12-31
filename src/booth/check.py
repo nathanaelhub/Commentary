@@ -117,7 +117,7 @@ def out_of_date(brief: Brief, state: GameState, texts: tuple[str, ...] = ()) -> 
             continue
         if beat.key is not None:
             now = play_beat(state, beat.key, current=False)
-        elif beat.kind == "scene":
+        elif beat.kind in ("scene", "game_end"):  # a game joined late, or after it ended
             now = scene_beat(state)
         elif beat.kind == "matchup":
             now = matchup_beat(state.info)

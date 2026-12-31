@@ -40,8 +40,10 @@ class Director:
 
     def rebrief(self, brief: Brief) -> Brief | None:
         """The same plays as the feed now has them, on the original deadline."""
-        if brief.beats[0].kind == "scene" and (beat := scene_beat(self.state)):
-            return self._scene(beat, brief.arrived_at)
+        first = brief.beats[0]
+        if first.key is None and first.kind in ("scene", "game_end"):
+            beat = scene_beat(self.state)
+            return self._scene(beat, brief.arrived_at) if beat else None
         beats = [b for key in brief.play_keys if (b := play_beat(self.state, key))]
         if not beats:
             return None
