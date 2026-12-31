@@ -92,7 +92,7 @@ async def test_model_that_will_not_load_is_a_voice_error():
     def load():
         raise OSError("/Users/somebody/weights are broken")
 
-    with pytest.raises(VoiceError, match="could not be loaded .OSError.") as caught:
+    with pytest.raises(VoiceError, match=r"could not be loaded \(OSError\)") as caught:
         await QwenVoice(load=load).prepare()
     assert "somebody" not in str(caught.value)
 
