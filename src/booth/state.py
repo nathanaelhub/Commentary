@@ -16,11 +16,14 @@ class GameState:
     def __init__(self, info: GameInfo):
         self.info = info
         self.confirmed = False  # the feed has shown which side of the score is which
+        self.before_we_joined: set[int] = set()  # plays the listener never heard
         self._plays: dict[int, Play] = {}
         self._keys: list[int] = []  # in game order
 
     def apply(self, batch: Batch) -> None:
         self.confirmed = batch.score_confirmed
+        if batch.snapshot:
+            self.before_we_joined |= {event.key for event in batch.events}
         in_order = sorted(batch.events, key=lambda e: e.play.order)
         for event in in_order:
             if event.kind == "removed" and event.key in self._plays:

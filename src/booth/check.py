@@ -32,7 +32,7 @@ _PASSER = (
     rf"{_PASS} from$|(?:set up|fed|found|assisted) by$|thanks to$|courtesy of$"
     r"|assist (?:goes )?to$|credit to$",
     rf"^,? (?:with|on|gets|picks up) (?:the|a) {_PASS}\b"
-    r"|^ (?:finds|feeds|sets up|dishes (?:it )?to|lobs (?:it )?to) \{scorer\}",
+    r"|^ (?:finds|feeds|sets up|threads (?:it )?to|dishes (?:it )?to|lobs (?:it )?to) \{scorer\}",
 )
 _REJECTED = r"(?:blocks|rejects|swats|denies|stuffs|smothers|turns away|sends away)$"
 _SHOT_AWAY = (
@@ -42,23 +42,33 @@ _LOSES = r"^ (?:loses|coughs|gives|turns|throws|travels|with the (?:turnover|giv
 _LEAVES = r"^ (?:checks out|sits|takes a seat|heads to the bench|goes to the bench|comes out)"
 _BEATEN = r"(?:beat|over|past|defeat|down|top|against|hold off) (?:the )?$"
 _NEVER = r"(?!)"
+_BLOCKED = "(?:blocked|rejected|swatted|denied|stuffed|smothered)"
 
 # The second person in a play may only be named in one of these places: just after the
 # first pattern, or just before the second.
 _ONLY_WHERE = {
     "assister": _PASSER,
-    "shooter": (rf"{_REJECTED}|(?:shot|attempt|layup|jumper|dunk) (?:by|from)$", _SHOT_AWAY),
+    "shooter": (
+        rf"{_REJECTED}|(?:shot|attempt|layup|jumper|dunk) (?:by|from)$",
+        rf"{_SHOT_AWAY}|^ goes up\b",
+    ),
     "loser": (r"\b(?:from|off|strips|robs)$", _LOSES),
     "player_out": (r"\b(?:for|replaces|replacing|spells|relieves)$", _LEAVES),
     "beaten": (_BEATEN, _NEVER),
+    "clock": (_NEVER, r"^ (?:left|to go|to play|remaining)\b"),
+    "points": (_NEVER, r"^ (?:points|unanswered|to nothing)\b"),
+    "fouls": (_NEVER, r"^ fouls\b"),
+    "changes": (_NEVER, r"^ lead changes\b"),
+    "drought": (r"\b(?:for|been)$", _NEVER),
 }
 _NEVER_WHERE = {
     "scorer": (
-        rf"{_PASSER[0]}|\b(?:finds?|feeds?) \{{assister\}} (?:to|for)$",
-        rf"^,? (?:with|on|gets|picks up) (?:the|a) {_PASS}\b"
-        r"|^ (?:finds|feeds|sets up|dishes|lobs|passes|assists)\b",
+        rf"{_PASSER[0]}|\b(?:on|over|past|around|against|at|than)$",
+        rf"^ (?:is|gets|got|was) \w+ed\b|^,? (?:with|on|gets|picks up) (?:the|a) {_PASS}\b"
+        r"|^ (?:finds|feeds|sets up|threads|dishes|lobs|passes|assists)\b",
     ),
-    "blocker": (_REJECTED, _SHOT_AWAY),
+    "shooter": (rf"{_BLOCKED}(?: away)? by$", _NEVER),
+    "blocker": (_REJECTED, rf"{_SHOT_AWAY}|^ {_BLOCKED}\b"),
     "stealer": (r"\b(?:from|off|strips|robs)$", _LOSES),
     "player_in": (r"\b(?:for|replaces|replacing|spells|relieves)$", _LEAVES),
     "fouler": (r"\b(?:fouls|hacks|fouled)$", r"^ (?:draws|(?:is|gets|was) fouled|goes to)"),
@@ -103,6 +113,8 @@ def out_of_date(brief: Brief, state: GameState, texts: tuple[str, ...] = ()) -> 
     """
     facts = {f.id: f for f in fact_sheet(state)} if brief.facts else {}
     for place, beat in enumerate(brief.beats):
+        if beat.kind == "correction":  # worded from the state in the same instant
+            continue
         if beat.key is not None:
             now = play_beat(state, beat.key, current=False)
         elif beat.kind == "scene":
@@ -140,7 +152,7 @@ def _wrong(text: str, beat: Beat) -> str | None:
         return f"It uses a slot that this line does not have: {unknown}."
     if missing := next((s for s in sorted(beat.required) if s not in used), None):
         return f"It leaves out the {missing.replace('_', ' ')}."
-    bare = SLOT.sub(" ", text)
+    bare = re.sub(rf"{SLOT.pattern}(?:'s\b)?", " ", text)
     if not bare.strip(" .,!?"):
         return "It has no words of its own."
     if not _PLAIN.fullmatch(bare):
@@ -157,23 +169,19 @@ def _wrong(text: str, beat: Beat) -> str | None:
 
 
 def _wrong_capitals(text: str) -> str | None:
-    """A capital is only for a plain word that starts a sentence, or for "I"."""
+    """A capital is only for the first letter of a sentence, or for "I"."""
     blanked = SLOT.sub(lambda found: "_" * len(found[0]), text)
     for found in _TOKEN.finditer(blanked):
         word = _CONTRACTION.sub("", found[0])
         if word == word.lower() or word == "I":
             continue
         starts = _SENTENCE_START.search(blanked[: found.start()])
-        parts = word.lower().split("-")
-        if not starts or word[1:] != word[1:].lower() or parts[0] not in words.STARTERS:
+        if not starts or word[1:] != word[1:].lower():
             return f"It has a capitalised word it was not given: {word}."
     return None
 
 
 def _wrong_claims(lower: str, beat: Beat) -> str | None:
-    for topic, pattern in words.BANNED.items():
-        if found := pattern.search(lower):
-            return f"It talks about {topic}: {found[0]}."
     allowed = set(beat.claims)
     if "assister" in beat.slots:
         allowed.add("assist")
@@ -188,6 +196,11 @@ def _wrong_claims(lower: str, beat: Beat) -> str | None:
         for found in pattern.finditer(lower):
             if not any(a <= found.start() and found.end() <= b for a, b in spans):
                 return f"The feed does not support this ({name.replace('_', ' ')}): {found[0]}."
+    for found in _TOKEN.finditer(lower):
+        plain = _CONTRACTION.sub("", found[0]).split("-")
+        covered = any(a <= found.start() and found.start() + len(plain[0]) <= b for a, b in spans)
+        if not covered and not words.VOCABULARY.issuperset(plain):
+            return f"It uses a word that is not on the list: {found[0]}."
     needed = _MUST_SAY.get(beat.kind)
     if needed and not words.CLAIMS[needed].search(lower):
         return "It does not say how the play turned out."
@@ -216,7 +229,7 @@ def _matches(places: tuple[str, str], before: str, after: str) -> bool:
 def _wrong_names(text: str, info: GameInfo) -> str | None:
     known = _name_words(_all_names(info))
     for word in _WORD.findall(SLOT.sub(" ", text).lower()):
-        if word in known or word in words.FAMOUS:
+        if word in known:
             return f"It names someone outside a slot: {word}."
     return None
 

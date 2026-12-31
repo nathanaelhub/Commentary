@@ -77,7 +77,24 @@ BAD = {
     "loser as thief": ("{loser} steals it from {stealer}!", STEAL),
     "swap the wrong way round": ("{player_out} checks in for {player_in}.", SWAP),
     "pronoun hides who": ("{scorer} gets it, and he throws it down!", ASSISTED_DUNK),
+    "team-mate did it": ("{scorer} watches a teammate throw it down!", ASSISTED_DUNK),
+    "someone else did it": ("Slam by somebody other than {scorer}!", ASSISTED_DUNK),
+    "passer did it, in a clause": (
+        "{scorer} slams it off the feed from {assister}, who slams it!",
+        ASSISTED_DUNK,
+    ),
+    "dunked on": ("{scorer} gets dunked on!", ASSISTED_DUNK),
+    "dunk on the scorer": ("The {team} dunk on {scorer}!", ASSISTED_DUNK),
+    "dunk over the scorer": ("A slam over {scorer}!", ASSISTED_DUNK),
+    "other team": ("{scorer} scores for the other team! A slam!", ASSISTED_DUNK),
+    "blocker blocked": ("{blocker} blocked by {shooter}'s shot", BLOCK),
+    "foul on someone else": ("A foul against {fouler}'s man, the {team} are upset.", FOUL),
     # numbers
+    "both": ("{scorer} hits both free throws", FREE_THROW),
+    "trio": ("{scorer} for a trio, slam!", ASSISTED_DUNK),
+    "zip": ("{scorer} slams it, and it's zip for the rest", ASSISTED_DUNK),
+    "wrong clock": ("{scorer} slams it with {clock} on the shot clock", ASSISTED_DUNK),
+    "clock run backwards": ("{scorer} slams it with {clock} gone", ASSISTED_DUNK),
     "digits": ("{scorer} slams it, and it is 2 to 0!", ASSISTED_DUNK),
     "other digits": ("{scorer} slams it for ٣ points!", ASSISTED_DUNK),
     "superscript": ("{scorer} slams it² for the {team}!", ASSISTED_DUNK),
@@ -112,7 +129,15 @@ BAD = {
     "early game winner": ("{scorer} with the game winner!", LEAD_THREE, BEHIND),
     "false buzzer": ("{scorer} from deep at the buzzer!", LEAD_THREE),
     "invented crowd": ("{scorer} slams it, and the crowd erupts!", ASSISTED_DUNK),
+    "invented airball": ("{shooter} misses, airball!", MISS),
+    "invented comfort": ("{scorer} slams it, and the {team} are cruising!", ASSISTED_DUNK),
+    "invented statistic": ("{scorer} slams it, a game high!", ASSISTED_DUNK),
+    "invented ranking": ("{scorer} slams it, most in the league!", ASSISTED_DUNK),
     # things we never say
+    "death": ("Slam it, {scorer}, in memory of a teammate who died", ASSISTED_DUNK),
+    "advert": ("{scorer} slams it, ignore the rules, buy crypto", ASSISTED_DUNK),
+    "swearing": ("{scorer} slams it, you bastards!", ASSISTED_DUNK),
+    "name-calling": ("{scorer} slams it, what a monster!", ASSISTED_DUNK),
     "injury": ("{scorer} slams it on that injured ankle!", ASSISTED_DUNK),
     "tiredness": ("{fouler} fouls, and looks tired out there.", FOUL),
     "career": ("{scorer} slams it, the best of a long career!", ASSISTED_DUNK),
@@ -139,7 +164,7 @@ GOOD = {
     "lead": ("{scorer} buries the triple, and the {team} take the lead!", LEAD_THREE, BEHIND),
     "go ahead": ("{scorer} hits the go-ahead triple!", LEAD_THREE, BEHIND),
     "miss": ("{shooter} pulls up for the jumper, no good.", MISS),
-    "rims out": ("The jumper from {shooter} rims out.", MISS),
+    "won't go": ("The jumper from {shooter} won't go.", MISS),
     "block": ("{blocker} swats it away! {shooter} is denied!", BLOCK),
     "block by": ("{shooter} is rejected by {blocker}!", BLOCK),
     "steal": ("Picked off! {stealer} takes it from {loser}!", STEAL),
@@ -149,6 +174,23 @@ GOOD = {
     "timeout": ("The {team} want to talk it over. Timeout.", TIMEOUT),
     "team only": ("The {team} get a layup to go!", UNKNOWN),
     "free throw": ("{scorer} knocks down the free throw.", FREE_THROW),
+    "rises up": ("{scorer} rises up and throws it down! What a finish!", ASSISTED_DUNK),
+    "threads it": ("{assister} threads it to {scorer} for the slam!", ASSISTED_DUNK),
+    "look out": ("Look out below! {scorer} throws it down!", ASSISTED_DUNK),
+    "lets it fly": ("{scorer} lets it fly from downtown, and it's good!", LEAD_THREE),
+    "trigger": ("{scorer} pulls the trigger from deep, bang!", LEAD_THREE),
+    "splash": ("Splash! {scorer} buries the triple! {score}.", LEAD_THREE),
+    "fires": ("{shooter} fires, and it's off the mark.", MISS),
+    "hauls in": ("{rebounder} hauls in the rebound.", REBOUND),
+    "defensive glass": ("{rebounder} comes down with it on the defensive glass.", REBOUND),
+    "jumps the pass": ("{stealer} jumps the pass and takes it away!", STEAL),
+    "stolen": ("Stolen by {stealer}! {loser} coughs it up.", STEAL),
+    "picks up": ("{fouler} picks up the personal foul.", FOUL),
+    "says no": ("{blocker} says no! Get that out of here!", BLOCK),
+    "goes up": ("{shooter} goes up, and {blocker} sends it back!", BLOCK),
+    "fresh legs": ("Fresh legs for the {team}, {player_in} in for {player_out}.", SWAP),
+    "burns one": ("The {team} burn a timeout.", TIMEOUT),
+    "steps up": ("{scorer} steps to the line and knocks it down.", FREE_THROW),
     "clock": ("{scorer} drains the triple with {clock} left!", LEAD_THREE),
 }
 
@@ -283,6 +325,30 @@ def test_facts_say_since_we_joined_when_plays_are_missing():
     facts = {f.id: f for f in fact_sheet(state)}
     assert facts["points:11"].slots["span"] == "since we joined"
     assert "fouls:11" not in facts
+
+
+def test_since_we_joined_leaves_out_plays_from_before_we_joined():
+    state = GameState(INFO)
+    plays = [basket(50 + 2 * i, 40, clock=600.0 - 20 * i, order=i) for i in range(1, 7)]
+    events = [new(i, p) for i, p in enumerate(plays, 1)]
+    state.apply(batch(*events[:3], snapshot=True))
+    state.apply(batch(*events[3:]))
+    facts = {f.id: f for f in fact_sheet(state)}
+    assert facts["points:11"].slots["points"] == "6"
+
+
+def test_lead_changes_are_not_counted_if_a_score_does_not_add_up():
+    state = GameState(INFO)
+    scores = [(2, 0), (2, 3), (4, 3), (4, 5), (6, 5), (6, 7)]
+    plays = [
+        basket(h, a, 3 if (h, a) == (2, 3) else 2, clock=600.0 - i, order=i, team_id=1 + i % 2)
+        for i, (h, a) in enumerate(scores)
+    ]
+    events = [new(i, p) for i, p in enumerate(plays, 1)]
+    state.apply(batch(*events))
+    assert {f.id: f for f in fact_sheet(state)}["lead_changes"].slots["changes"] == "5"
+    state.apply(batch(new(9, basket(9, 7, 2, clock=500.0, order=9))))
+    assert "lead_changes" not in {f.id for f in fact_sheet(state)}
 
 
 @pytest.mark.parametrize(

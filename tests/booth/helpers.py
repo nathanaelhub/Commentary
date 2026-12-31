@@ -220,8 +220,13 @@ def invented_info() -> GameInfo:
 
 
 def invented_batches() -> list[Batch | tuple[float, Status]]:
-    """The invented game as the real feed should deliver it."""
-    items, keys, before = [], {}, None
+    return invented_game()[0]
+
+
+def invented_game() -> tuple[list, list[tuple[float, dict[int, Play]]]]:
+    """The invented game as the real feed should deliver it, and what the feed itself
+    said each play was at each moment, for checking lines against."""
+    items, truth, keys, before = [], [], {}, None
     ids = itertools.count(1)
     trusted = PollFilter()
     for poll in read_polls(INVENTED):
@@ -237,6 +242,7 @@ def invented_batches() -> list[Batch | tuple[float, Status]]:
             events = [new(keys[id(p)], p) for p in after]
             items.append(Batch(poll.arrived_at, tuple(events), True, True))
             before = after
+            truth.append((poll.arrived_at, {keys[id(p)]: p for p in after}))
             continue
         diff = compare(before, after)
         kept = {id(b): keys[id(a)] for a, b in diff.matched}
@@ -246,6 +252,7 @@ def invented_batches() -> list[Batch | tuple[float, Status]]:
             kept[id(p)] = next(ids)
             events.append(new(kept[id(p)], p))
         keys, before = kept, after
+        truth.append((poll.arrived_at, {keys[id(p)]: p for p in after}))
         if events:
             items.append(Batch(poll.arrived_at, tuple(events), False, True))
-    return items
+    return items, truth

@@ -12,12 +12,14 @@ import anthropic
 from src.booth.beats import matchup_beat
 from src.booth.brief import Beat, Brief, Draft
 from src.booth.templates import TEMPLATES
+from src.booth.words import VOCABULARY
 from src.types import GameInfo, Priority
 
 LIVE_MODEL = "claude-haiku-5-5"
 PREGAME_MODEL = "claude-opus-5-6"
 
-SYSTEM = """You are an elite live sports commentator calling a professional basketball game on
+SYSTEM = (
+    """You are an elite live sports commentator calling a professional basketball game on
 the radio. Your commentary is vivid, punchy and emotionally alive. Match your energy to the
 event: calm for free throws, electric for dunks and buzzer-beaters. Never use filler words.
 
@@ -30,6 +32,9 @@ and any line that breaks a rule is thrown away:
 - Never write a digit or a number word, including "one", "first", "three", "double" and "once".
   A basket worth more is "a triple" or "from downtown".
 - Never write any person, team, city or nickname yourself. Never use he, she, his, her or they.
+- Besides words for what happened, use only these plain words: """
+    + ", ".join(sorted(VOCABULARY))
+    + """.
 - Capital letters only at the start of a sentence. Never write a word in all capitals.
 - Say only what "what_happened" and "may_say" state. Do not add where the shot came from, who
   was defending, the crowd, the coach, the lead, a run or a streak unless it is listed.
@@ -41,6 +46,7 @@ and any line that breaks a rule is thrown away:
 
 The examples show the shape. Write something fresh, do not copy them. Put the id of every fact
 you were given in "fact_ids", or leave it empty if there were none."""
+)
 
 STYLES = {
     Priority.BIG: "Use high energy, exclamation points, short punchy sentences.",

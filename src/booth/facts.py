@@ -11,6 +11,7 @@ from src.booth.brief import Beat, Fact
 from src.booth.people import cast, spoken_name
 from src.booth.plays import is_lead_change, kind_of
 from src.booth.state import GameState
+from src.types import Play
 
 MOST_FACTS = 8
 LEAST_POINTS = 5
@@ -50,8 +51,12 @@ def is_whole_game(state: GameState) -> bool:
     return tuple(totals) == state.score
 
 
-def _span(state: GameState) -> str:
-    return "tonight" if is_whole_game(state) else "since we joined"
+def _span(state: GameState) -> tuple[str, list[tuple[int, Play]]]:
+    """What a count covers, in words, and the plays to count."""
+    if is_whole_game(state):
+        return "tonight", list(state.plays())
+    heard = [(key, play) for key, play in state.plays() if key not in state.before_we_joined]
+    return "since we joined", heard
 
 
 def _score(state: GameState) -> Fact:
@@ -75,7 +80,8 @@ def _time_left(state: GameState) -> list[Fact]:
 def _points(state: GameState) -> list[Fact]:
     """Skips a player who may have a basket we could not put a name to."""
     points, doubtful = Counter(), set()
-    for _, play in state.plays():
+    span, plays = _span(state)
+    for _, play in plays:
         if play.scoring:
             scorer = cast(play, state.info).get("scorer")
             if scorer:
@@ -84,7 +90,6 @@ def _points(state: GameState) -> list[Fact]:
                 doubtful |= set(play.player_ids) or {
                     p.id for p in state.info.players.values() if p.team_id == play.team_id
                 }
-    span = _span(state)
     return [
         Fact(
             f"points:{number}",
@@ -165,8 +170,10 @@ def _drought(state: GameState) -> list[Fact]:
 
 
 def _lead_changes(state: GameState) -> list[Fact]:
-    count = sum(p.scoring and is_lead_change(key, state) for key, p in state.plays())
-    if count < LEAST_LEAD_CHANGES:
+    span, plays = _span(state)
+    baskets = [key for key, play in plays if play.scoring]
+    count = sum(is_lead_change(key, state) for key in baskets)
+    if count < LEAST_LEAD_CHANGES or not all(state.adds_up(key) for key in baskets):
         return []
-    slots = {"changes": str(count), "span": _span(state)}
+    slots = {"changes": str(count), "span": span}
     return [Fact("lead_changes", "fact_lead_changes", slots, frozenset({"lead_changes"}))]

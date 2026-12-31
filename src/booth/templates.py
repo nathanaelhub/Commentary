@@ -272,6 +272,7 @@ class Phrase:
     text: str
     reason: str
     draft: Draft
+    brief: Brief
 
 
 class Phrasebook:
@@ -306,7 +307,7 @@ class Phrasebook:
             return None
         first = _FIRST if now - happened_at < LONG_AGO_SECONDS else _FIRST_LONG_AGO
         options = [_past(beat, _THEN if i else first) for i, beat in enumerate(beats)]
-        brief = Brief(tuple(beats), Priority.BIG, "play_by_play", now, None)
+        brief = Brief(tuple(beats), Priority.BIG, "play_by_play", happened_at, None)
         return self.pick(brief, state, now, options)
 
     def pick(
@@ -340,7 +341,7 @@ class Phrasebook:
         if not result.ok:
             return None
         self.remember(result.text, now)
-        return Phrase(result.text, result.reason, draft)
+        return Phrase(result.text, result.reason, draft, brief)
 
     def _live(self, beat: Beat) -> list[str]:
         """Best ending first, and a different opening each time."""
@@ -362,9 +363,11 @@ def _fits(text: str, beat: Beat) -> bool:
 def _tails(beat: Beat) -> Iterator[str]:
     if "takes_lead" in beat.claims:
         yield from (" The {team} take the lead! {score}.", " The {team} go ahead, {score}!")
-        yield " And the {team} are in front, {score}!"
+        yield from (" And the {team} are in front, {score}!", " The {team} take the lead!")
+        yield " And that puts the {team} in front!"
     if "ties" in beat.claims and beat.kind in SCORES:
         yield from (" We're all tied up! {score}.", " That ties it, {score}!")
+        yield " And that ties it!"
     if beat.kind == "game_end" and "score" in beat.slots:
         yield " The final score, {score}."
     if "score" in beat.slots and beat.kind != "fact_lead" and beat.kind != "fact_tied":

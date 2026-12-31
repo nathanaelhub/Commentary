@@ -105,14 +105,19 @@ def test_every_template_can_be_used():
     assert not dead
 
 
-@pytest.mark.parametrize("kind", RECAPS)
+@pytest.mark.parametrize("kind", [k for k in RECAPS if k != "game_end"])
 def test_recaps_are_in_the_past_tense_and_pass(kind):
-    if kind == "game_end":
-        pytest.skip("covered by the final whistle tests")
     for name in [n for n in PLAYS if situation(PLAYS[n])[0].beats[0].kind == kind]:
         _, state = situation(PLAYS[name])
         line = Phrasebook().recap([1], state, now=0.0, happened_at=0.0)
         assert line.text.startswith("Moments ago"), name
+
+
+def test_a_missed_final_whistle_is_recapped():
+    end = play("End of Game", "End Game", period=4, clock=0.0, home_score=2, order=2)
+    _, state = situation(end, dunk(2, 0))
+    line = Phrasebook().recap([2], state, now=0.0, happened_at=0.0)
+    assert line.text == "Moments ago, the Herons won it, Herons 2, Comets 0."
 
 
 def test_two_recaps_become_one_line():

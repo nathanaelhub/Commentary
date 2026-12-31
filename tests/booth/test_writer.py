@@ -1,6 +1,8 @@
 import json
 from types import SimpleNamespace
 
+import anthropic
+import httpx2
 import pytest
 
 from src.booth.director import Director
@@ -76,3 +78,29 @@ async def test_any_bad_answer_is_a_writer_error_without_the_key(text, stop):
     with pytest.raises(WriterError) as caught:
         await Writer(FakeClient(text, stop)).write(brief())
     assert "secret" not in str(caught.value)
+
+
+async def test_the_real_library_accepts_the_request_and_its_answer_is_read():
+    """The real client with its network swapped out, so only the wire is pretend."""
+    sent = []
+
+    def answer(request):
+        sent.append(json.loads(request.content))
+        text = json.dumps({"lines": ["{scorer} scores!"], "fact_ids": []})
+        message = {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "model": LIVE_MODEL,
+            "content": [{"type": "text", "text": text}],
+            "stop_reason": "end_turn",
+            "stop_sequence": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1},
+        }
+        return httpx2.Response(200, json=message)
+
+    http = httpx2.AsyncClient(transport=httpx2.MockTransport(answer))
+    client = anthropic.AsyncAnthropic(api_key="not-a-key", http_client=http)
+    assert (await Writer(client).write(brief())).texts == ("{scorer} scores!",)
+    assert sent[0]["thinking"] == {"type": "disabled"}
+    assert "temperature" not in sent[0]

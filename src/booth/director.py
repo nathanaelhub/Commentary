@@ -40,6 +40,8 @@ class Director:
 
     def rebrief(self, brief: Brief) -> Brief | None:
         """The same plays as the feed now has them, on the original deadline."""
+        if brief.beats[0].kind == "scene" and (beat := scene_beat(self.state)):
+            return self._scene(beat, brief.arrived_at)
         beats = [b for key in brief.play_keys if (b := play_beat(self.state, key))]
         if not beats:
             return None
@@ -77,6 +79,8 @@ class Director:
 
     def _brief(self, beats: list[Beat], priority: Priority, arrived_at: float) -> Brief:
         expires_at = arrived_at + EXPIRES_AFTER[priority]
+        # One score is enough for a line, so only the last play keeps it.
+        beats = [_without_score(b) for b in beats[:-1]] + beats[-1:]
         if [b.kind for b in beats] == ["game_end"]:
             expires_at = None  # nothing comes after it to make it stale
         return Brief(tuple(beats), priority, "play_by_play", arrived_at, expires_at)
@@ -92,3 +96,7 @@ class Director:
             return False
         same = kind_of(event.previous) == kind_of(event.play)
         return not same and classify(event, self.state) == Priority.BIG
+
+
+def _without_score(beat: Beat) -> Beat:
+    return replace(beat, slots={k: v for k, v in beat.slots.items() if k != "score"})
