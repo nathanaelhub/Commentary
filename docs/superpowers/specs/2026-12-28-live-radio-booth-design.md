@@ -1,6 +1,6 @@
 # Live radio booth: design
 
-Status: awaiting owner approval. No product code before approval.
+Status: approved by owner 2026-12-30.
 
 ## Intent
 
@@ -55,6 +55,14 @@ publishing and derivative works. It promises no delivery speed.
 | `period`, `clock` | Game time. `clock` may be null, `M:SS`, or seconds such as `53.4` |
 | `wallclock` | When it happened; compared with arrival time to measure delay |
 
+**Rosters.** Lineups are only published once a game starts, so names come from the
+active-players list for both teams, with lineups added after tip-off. A player still
+missing is called by team, never by a guessed name.
+
+**Score sides.** In the docs' own example a Lakers basket raises `away_score`, although
+the Lakers appear to have been at home. The feed therefore compares the side that rises
+with the scoring team, and no score is spoken until the two are shown to agree.
+
 The docs show no "edited" marker, so `LiveFeed` compares each poll with the last
 and emits `new`, `changed` or `removed`. Joining mid-game must not call old plays:
 the first poll sets the scene and is summarised in one line.
@@ -85,10 +93,13 @@ line names every P3 play in the batch.
 
 | Priority | Plays | Expires after |
 |---|---|---|
-| P3 | Dunk, lead change, buzzer-beater, game winner | 8 s |
+| P3 | Dunk, lead change, buzzer-beater, go-ahead basket in the last 24 s | 8 s |
 | P2 | Other scores, turnovers, fouls | 5 s |
 | P1 | Rebounds, substitutions | 3 s |
 | P0 | Filler, after 6 s of silence | On the next event |
+
+A shot cannot be known as the game winner when it drops, so it is called as
+"go-ahead". "Game winner" is only said after the final whistle.
 
 Expiry counts from **arrival**, since feed delay is outside our control. A P3 play
 that would expire becomes a short template recap in the past tense ("Moments ago...")
