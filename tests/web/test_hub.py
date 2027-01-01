@@ -312,6 +312,8 @@ async def test_messages_are_plain_json(hub):
         "source": "recap",
         "fact_ids": ["run-8-0"],
         "check": "Names and score match the play.",
+        "play_texts": [],
+        "facts": [],
         "state": "queued",
         "excitement": None,
     }

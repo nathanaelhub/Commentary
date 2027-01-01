@@ -23,6 +23,10 @@ class Fact:
     slots: Mapping[str, str]
     claims: frozenset[str] = frozenset()
 
+    def in_words(self) -> str:
+        kind = self.kind.removeprefix("fact_").replace("_", " ")
+        return f"{kind}: {', '.join(self.slots.values())}"
+
 
 @dataclass(frozen=True, slots=True)
 class Beat:

@@ -52,7 +52,9 @@ class Director:
         return self._brief(beats, priority, brief.arrived_at)
 
     def filler(self, now: float) -> Brief | None:
-        """One fact the listener hasn't just heard."""
+        """One fact the listener hasn't just heard. The game's last word is its result."""
+        if any(kind_of(play) == "game_end" for _, play in self.state.plays()):
+            return None
         for fact in fact_sheet(self.state):
             if now - self._told.get(fact.id, -math.inf) >= FACT_REST_SECONDS:
                 self._told[fact.id] = now

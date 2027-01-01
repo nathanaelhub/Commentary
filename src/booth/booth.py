@@ -121,6 +121,8 @@ class Booth:
         try:
             async for item in self._feed.batches():
                 if isinstance(item, Batch):
+                    # Lineups come out after tip-off, and can add names.
+                    self._director.state.info = await self._feed.info()
                     await self._take_in(item)
                 else:
                     await self._sink.send(item)
@@ -259,6 +261,10 @@ class Booth:
             source=source,
             fact_ids=phrase.draft.fact_ids,
             check=phrase.reason + note,
+            play_texts=tuple(
+                p.text for k in brief.play_keys if (p := self._director.state.play(k))
+            ),
+            facts=tuple(fact.in_words() for fact in brief.facts),
         )
         self._made[line.id] = (brief, phrase.draft)
         return line

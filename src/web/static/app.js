@@ -422,13 +422,12 @@ function showWhy() {
   $("why-empty").hidden = Boolean(line);
   $("why-details").hidden = !line;
   if (!line) return;
-  const plays = line.play_keys.map((key) => `number ${key}`).join(", ");
   setText("why-text", line.text);
-  setText("why-play", plays ? `Play ${plays}` : "None. This line is not about one play.");
+  setText("why-play", line.play_texts.join("; ") || "None. This line is not about one play.");
   setText("why-priority", PRIORITIES[line.priority]);
   setText("why-source", SOURCES[line.source]);
   setText("why-check", line.check || "No result given");
-  setText("why-facts", line.fact_ids.join(", ") || "None listed");
+  setText("why-facts", line.facts.join("; ") || "None listed");
   setText(
     "why-excitement",
     line.excitement === null ? "Not measured" : `${outOf100(line.excitement)} out of 100`,
