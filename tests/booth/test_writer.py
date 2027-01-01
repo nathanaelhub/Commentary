@@ -6,8 +6,9 @@ import httpx2
 import pytest
 
 from src.booth.director import Director
+from src.booth.state import GameState
 from src.booth.writer import LIVE_MODEL, PREGAME_MODEL, Writer, WriterError
-from tests.booth.helpers import INFO, basket, batch, new
+from tests.booth.helpers import INFO, basket, batch, listed, new
 
 
 class FakeClient:
@@ -28,7 +29,7 @@ class FakeClient:
 
 
 def brief(text="Dario Velmont makes driving layup"):
-    return Director(INFO).next(batch(new(1, basket(2, 0, text=text))))[0]
+    return Director(INFO).next(listed(GameState(INFO), batch(new(1, basket(2, 0, text=text)))))[0]
 
 
 async def test_live_request_is_fast_and_structured():

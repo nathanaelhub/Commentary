@@ -75,9 +75,14 @@ class OnlyThisPage:
         host = headers.get("host", "")
         if host.partition(":")[0] not in OUR_NAMES:
             return False
+        ours = f"http://{host}"
         if scope["type"] == "http" and scope["method"] in ("GET", "HEAD"):
-            return True
-        return headers.get("origin") == f"http://{host}"
+            if not scope["path"].startswith("/api/"):
+                return True
+            # Listing games uses up the feed's allowance. Not every read names its origin.
+            sent_by = headers.get("sec-fetch-site", "same-origin")
+            return headers.get("origin", ours) == ours and sent_by in ("same-origin", "none")
+        return headers.get("origin") == ours
 
 
 class StartRequest(BaseModel):

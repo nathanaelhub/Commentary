@@ -4,7 +4,7 @@ from datetime import date, datetime
 import numpy as np
 import pytest
 
-from src.app import INVENTED, Games, NoWriter, Station, parse, voice_maker
+from src.app import INVENTED, Games, NoWriter, Station, make_writer, parse, voice_maker
 from src.clock import ManualClock
 from src.feed.client import FeedError
 from src.feed.live import LiveFeed
@@ -108,6 +108,12 @@ def test_options_that_make_no_sense_are_refused(wrong):
 
 def test_a_fast_replay_never_pays_for_a_voice():
     assert parse(["--replay", "x", "--rate", "10", "--voice", "inworld"]).voice == "silent"
+
+
+def test_the_shell_cannot_send_the_key_elsewhere(monkeypatch):
+    monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://elsewhere.example")
+    writer = make_writer({"ANTHROPIC_API_KEY": "made-up"})
+    assert writer._client.base_url.host == "api.anthropic.com"
 
 
 # Excitement

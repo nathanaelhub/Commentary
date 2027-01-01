@@ -32,6 +32,10 @@ class Desk(Protocol):
 
     def on_air(self, line: Line) -> None: ...
 
+    def overtaken(self) -> list[Line]:
+        """Queued lines about plays earlier than the one now being called."""
+        ...
+
     def failed(self, line: Line) -> None:
         """The voice gave out before the end of a line."""
         ...
@@ -49,6 +53,9 @@ class EmptyDesk:
         return None
 
     def on_air(self, line: Line) -> None: ...
+
+    def overtaken(self) -> list[Line]:
+        return []
 
     def failed(self, line: Line) -> None: ...
 
@@ -157,20 +164,27 @@ class Scheduler:
 
     async def _drop_expired(self) -> None:
         now = self._clock.now()
-        stale = [i for i in self._queue if i.expires_at is not None and now >= i.expires_at]
-        for line in stale:
-            if line.priority == Priority.BIG:
-                self.owe(line)
-        await self.withdraw(stale)
+        await self._too_late(
+            [i for i in self._queue if i.expires_at is not None and now >= i.expires_at]
+        )
 
-    def owe(self, line: Line) -> None:
-        self.owed |= {key: line.arrived_at for key in line.play_keys if key not in self.owed}
+    async def _too_late(self, lines: list[Line]) -> None:
+        """Drop lines, but still mention their big plays in a recap."""
+        for line in lines:
+            if line.priority == Priority.BIG:
+                self.owe(line.play_keys, line.arrived_at)
+        await self.withdraw(lines)
+
+    def owe(self, keys: Iterable[int], arrived_at: float) -> None:
+        self.owed |= {key: arrived_at for key in keys if key not in self.owed}
+        self._wake.set()
 
     async def _speak(self, line: Line) -> None:
         speech = _Speech(line, last_sound_at=self._clock.now())
         # From here the words are fixed, so a later change needs a correction. Nothing has
         # been awaited since the line was picked or worded.
         self._desk.on_air(line)
+        await self._too_late(self._desk.overtaken())
         if line.source in ("recap", "correction"):
             await self._sink.send(line)
             await self._sink.send(LineState(line.id, "queued"))
@@ -256,7 +270,7 @@ class Scheduler:
         self._rest_until = self._clock.now() + VOICE_REST_SECONDS
         self._desk.failed(line)
         if line.priority == Priority.BIG:
-            self.owe(line)
+            self.owe(line.play_keys, line.arrived_at)
         heard_some = speech.first_sound_at is not None
         await self._sink.send(LineState(line.id, "cut" if heard_some else "dropped"))
         await self._tell_voice_failed()

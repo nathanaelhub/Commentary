@@ -216,7 +216,10 @@ def make_writer(keys: Mapping[str, str | None]) -> LineWriter:
     if not key:
         print("No ANTHROPIC_API_KEY in .env, so every line will be a ready-made one.")
         return NoWriter()
-    return Writer(anthropic.AsyncAnthropic(api_key=key, max_retries=0))
+    # The address is fixed, so a setting in the shell can't send the key somewhere else.
+    return Writer(
+        anthropic.AsyncAnthropic(api_key=key, base_url="https://api.anthropic.com", max_retries=0)
+    )
 
 
 def voice_maker(
@@ -255,7 +258,7 @@ async def run(args: argparse.Namespace) -> None:
         station = Station(
             hub,
             Games(client, folders, args.live),
-            make_writer(keys),
+            make_writer(keys) if args.rate == 1 else NoWriter(),  # Claude can't keep up
             voice_maker(args.voice, keys, http),
             lambda: ScaledClock(args.rate),
             sound=args.rate == 1,  # a browser can't play faster

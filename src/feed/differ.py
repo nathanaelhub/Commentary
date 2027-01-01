@@ -58,6 +58,11 @@ class Differ:
             events.append(GameEvent(self._last_key, "new", play))
         return events
 
+    @property
+    def plays(self) -> tuple[tuple[int, Play], ...]:
+        """Every play by key, in the feed's order. One missing for a single poll is kept."""
+        return tuple(sorted(self._known.items(), key=lambda item: item[1].order))
+
     def _note_missing(self, found: set[int], unreadable: Collection[int]) -> list[GameEvent]:
         """A play is only removed when a second list in a row lacks it."""
         removed = []

@@ -10,7 +10,7 @@ from src.booth.check import check
 from src.booth.facts import fact_beat, fact_sheet
 from src.booth.state import GameState
 from src.types import Player, Priority
-from tests.booth.helpers import INFO, PLAYERS, basket, batch, dunk, new, play
+from tests.booth.helpers import INFO, PLAYERS, basket, batch, dunk, listed, new, play
 
 ASSISTED = "Dario Velmont makes running dunk (Tobin Ashgrove assists)"
 THREE = "Dario Velmont makes 26-foot three point jumper"
@@ -20,7 +20,9 @@ def situation(what, *earlier, confirmed=True, info=INFO):
     """A brief for one play, and the state it came from."""
     state = GameState(info)
     plays = [*earlier, what]
-    state.apply(batch(*(new(i, p) for i, p in enumerate(plays, 1)), confirmed=confirmed))
+    state.apply(
+        listed(state, batch(*(new(i, p) for i, p in enumerate(plays, 1)), confirmed=confirmed))
+    )
     beat = play_beat(state, len(plays))
     return Brief((beat,), Priority.NORMAL, "play_by_play", 0.0, 5.0), state
 
@@ -292,7 +294,7 @@ def run_facts():
         basket(2 * i, 0, clock=600.0 - 20 * i, order=i, text="Dario Velmont makes layup")
         for i in range(1, 5)
     ]
-    state.apply(batch(*(new(i, p) for i, p in enumerate(plays, 1))))
+    state.apply(listed(state, batch(*(new(i, p) for i, p in enumerate(plays, 1)))))
     return state, {f.id: f for f in fact_sheet(state)}
 
 
@@ -313,7 +315,7 @@ def test_fact_lines_need_their_fact_listed():
 def test_a_fact_that_is_no_longer_true_is_blocked():
     state, facts = run_facts()
     brief = fact_brief(facts["points:11"])
-    state.apply(batch(new(9, basket(10, 0, clock=500.0, order=9))))
+    state.apply(listed(state, batch(new(9, basket(10, 0, clock=500.0, order=9)))))
     draft = Draft(("{player} has {points} points {span}.",), ("points:11",))
     assert not check(draft, brief, state).ok
 
@@ -321,7 +323,7 @@ def test_a_fact_that_is_no_longer_true_is_blocked():
 def test_facts_say_since_we_joined_when_plays_are_missing():
     state = GameState(INFO)
     plays = [basket(50 + 2 * i, 40, clock=600.0 - 20 * i, order=i) for i in range(1, 5)]
-    state.apply(batch(*(new(i, p) for i, p in enumerate(plays, 1))))
+    state.apply(listed(state, batch(*(new(i, p) for i, p in enumerate(plays, 1)))))
     facts = {f.id: f for f in fact_sheet(state)}
     assert facts["points:11"].slots["span"] == "since we joined"
     assert "fouls:11" not in facts
@@ -331,8 +333,8 @@ def test_since_we_joined_leaves_out_plays_from_before_we_joined():
     state = GameState(INFO)
     plays = [basket(50 + 2 * i, 40, clock=600.0 - 20 * i, order=i) for i in range(1, 7)]
     events = [new(i, p) for i, p in enumerate(plays, 1)]
-    state.apply(batch(*events[:3], snapshot=True))
-    state.apply(batch(*events[3:]))
+    state.apply(listed(state, batch(*events[:3], snapshot=True)))
+    state.apply(listed(state, batch(*events[3:])))
     facts = {f.id: f for f in fact_sheet(state)}
     assert facts["points:11"].slots["points"] == "6"
 
@@ -345,9 +347,9 @@ def test_lead_changes_are_not_counted_if_a_score_does_not_add_up():
         for i, (h, a) in enumerate(scores)
     ]
     events = [new(i, p) for i, p in enumerate(plays, 1)]
-    state.apply(batch(*events))
+    state.apply(listed(state, batch(*events)))
     assert {f.id: f for f in fact_sheet(state)}["lead_changes"].slots["changes"] == "5"
-    state.apply(batch(new(9, basket(9, 7, 2, clock=500.0, order=9))))
+    state.apply(listed(state, batch(new(9, basket(9, 7, 2, clock=500.0, order=9)))))
     assert "lead_changes" not in {f.id for f in fact_sheet(state)}
 
 

@@ -1,11 +1,6 @@
-"""The game as the feed describes it right now.
-
-Scores are kept per play, because the feed can correct an early one. It then reports
-only the first play affected, so the change is carried to the later ones here.
-"""
+"""The game as the feed describes it right now: its own list, never pieced together here."""
 
 from collections.abc import Iterator
-from dataclasses import replace
 
 from src.types import Batch, GameInfo, Play
 
@@ -24,15 +19,8 @@ class GameState:
         self.confirmed = batch.score_confirmed
         if batch.snapshot:
             self.before_we_joined |= {event.key for event in batch.events}
-        in_order = sorted(batch.events, key=lambda e: e.play.order)
-        for event in in_order:
-            if event.kind == "removed" and event.key in self._plays:
-                self._remove(event.key)
-        for event in in_order:
-            if event.kind == "changed" and event.key in self._plays:
-                self._change(event.key, event.play)
-            elif event.kind != "removed" and event.key not in self._plays:
-                self._insert(event.key, event.play, at_end=batch.snapshot)
+        self._plays = dict(batch.plays)
+        self._keys = list(self._plays)
 
     def play(self, key: int) -> Play | None:
         return self._plays.get(key)
@@ -51,6 +39,13 @@ class GameState:
     def score_of(self, key: int | None) -> Score | None:
         play = self._plays.get(key)
         return (play.home_score, play.away_score) if play else None
+
+    def is_before(self, keys: tuple[int, ...], key: int) -> bool:
+        """Whether all of `keys` come before `key` in the game."""
+        if key not in self._plays:
+            return False
+        earlier = self._keys[: self._keys.index(key)]
+        return bool(keys) and all(k in earlier for k in keys)
 
     def side(self, play: Play) -> int | None:
         """0 if the home team made this play, 1 if the away team did."""
@@ -94,54 +89,3 @@ class GameState:
     def _before(self, key: int) -> int | None:
         place = self._keys.index(key)
         return self._keys[place - 1] if place else None
-
-    def _insert(self, key: int, play: Play, at_end: bool) -> None:
-        place = len(self._keys)
-        while not at_end and place and _is_later(self._plays[self._keys[place - 1]], play):
-            place -= 1
-        self._keys.insert(place, key)
-        self._plays[key] = play
-
-    def _remove(self, key: int) -> None:
-        place = self._keys.index(key)
-        play, side = self._plays[key], self.side(self._plays[key])
-        after = self.score_of(key)
-        before = self.score_of(self._before(key))
-        if before is None:
-            counts = play.scoring and side is not None
-            before = self._score_without(play, side) if counts else after
-        self._keys.pop(place)
-        del self._plays[key]
-        self._carry(place, after, before)
-
-    def _change(self, key: int, play: Play) -> None:
-        old = self.score_of(key)
-        self._plays[key] = play
-        self._carry(self._keys.index(key) + 1, old, self.score_of(key))
-
-    def _carry(self, place: int, old: Score, new: Score) -> None:
-        """Move later scores by the same amount, if they were built on the old one."""
-        if old == new or place >= len(self._keys):
-            return
-        following = self._plays[self._keys[place]]
-        gained = (following.home_score - old[0], following.away_score - old[1])
-        points = following.points if following.scoring else 0
-        if min(gained) < 0 or sum(gained) != points:
-            return
-        for key in self._keys[place:]:
-            play = self._plays[key]
-            self._plays[key] = replace(
-                play,
-                home_score=play.home_score + new[0] - old[0],
-                away_score=play.away_score + new[1] - old[1],
-            )
-
-
-def _is_later(a: Play, b: Play) -> bool:
-    if a.period != b.period:
-        return a.period > b.period
-    if a.clock is not None and b.clock is not None and a.clock != b.clock:
-        return a.clock < b.clock
-    if a.wallclock is not None and b.wallclock is not None:
-        return a.wallclock > b.wallclock
-    return False

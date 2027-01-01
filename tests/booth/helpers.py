@@ -2,9 +2,11 @@
 
 import asyncio
 import itertools
+from dataclasses import replace
 from pathlib import Path
 
 from src.booth.brief import Draft
+from src.booth.state import GameState
 from src.feed.match import PollFilter, compare
 from src.feed.parse import parse_play
 from src.feed.recording import load_game, read_polls
@@ -76,7 +78,19 @@ def removed(key, what: Play) -> GameEvent:
 
 
 def batch(*events, at=0.0, snapshot=False, confirmed=True) -> Batch:
-    return Batch(at, tuple(events), snapshot, confirmed)
+    """What one poll told us. `listed` adds the feed's whole list, as the real feed does."""
+    return Batch(at, tuple(events), snapshot, confirmed, plays=())
+
+
+def listed(state, what: Batch) -> Batch:
+    """The batch with every play so far, the old ones from `state`. New ones go last."""
+    plays = dict(state.plays())
+    for event in what.events:
+        if event.kind == "removed":
+            plays.pop(event.key, None)
+        else:
+            plays[event.key] = event.play
+    return replace(what, plays=tuple(plays.items()))
 
 
 class ScriptedFeed:
@@ -90,11 +104,15 @@ class ScriptedFeed:
         return self._info
 
     async def batches(self):
+        known = GameState(self._info)
         for item in self._items:
             at, item = item if isinstance(item, tuple) else (item.arrived_at, item)
             await self._clock.sleep(at - self._clock.now())
             if isinstance(item, Exception):
                 raise item
+            if isinstance(item, Batch):
+                item = item if item.plays else listed(known, item)
+                known.apply(item)
             yield item
         await self._clock.sleep(self._stay_open)
 
@@ -240,7 +258,7 @@ def invented_game() -> tuple[list, list[tuple[float, dict[int, Play]]]]:
         if before is None:
             keys = {id(p): next(ids) for p in after}
             events = [new(keys[id(p)], p) for p in after]
-            items.append(Batch(poll.arrived_at, tuple(events), True, True))
+            items.append(Batch(poll.arrived_at, tuple(events), True, True, _in_order(keys, after)))
             before = after
             truth.append((poll.arrived_at, {keys[id(p)]: p for p in after}))
             continue
@@ -254,5 +272,9 @@ def invented_game() -> tuple[list, list[tuple[float, dict[int, Play]]]]:
         keys, before = kept, after
         truth.append((poll.arrived_at, {keys[id(p)]: p for p in after}))
         if events:
-            items.append(Batch(poll.arrived_at, tuple(events), False, True))
+            items.append(Batch(poll.arrived_at, tuple(events), False, True, _in_order(keys, after)))
     return items, truth
+
+
+def _in_order(keys: dict[int, int], plays: list[Play]) -> tuple[tuple[int, Play], ...]:
+    return tuple((keys[id(p)], p) for p in sorted(plays, key=lambda p: p.order))

@@ -112,7 +112,7 @@ const handlers = {
 
   ended() {
     running = false;
-    setText("action", "The game is over.");
+    setText("action", problems.has("feed") ? "The call has stopped early." : "The game is over.");
     showGame();
     showControls();
   },

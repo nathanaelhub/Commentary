@@ -8,7 +8,9 @@ SCORES = (*BASKETS, "free_throw")
 LAST_SECONDS = 24.0
 BUZZER_SECONDS = 1.0
 
-_TURNOVERS = ("turnover", "traveling", "travelling", "bad pass", "lost ball", "violation")
+_TURNOVERS = ("turnover", "traveling", "travelling", "bad pass", "lost ball", "double dribble")
+# Other violations, such as a kicked ball, do not cost the team the ball.
+_LOST_BALL = ("shot clock", "backcourt", "5 second", "8 second", "5-second", "8-second")
 _LAYUPS = ("layup", "finger roll", "tip shot", "putback")
 _JUMPERS = ("jump", "hook", "fadeaway", "floater", "floating")
 
@@ -33,7 +35,8 @@ def kind_of(play: Play) -> str:
         return "period_end"
     if " blocks " in text:
         return "block"
-    if any(word in kind for word in _TURNOVERS) or "steals)" in text:
+    lost_ball = "violation" in kind and any(word in kind for word in _LOST_BALL)
+    if lost_ball or any(word in kind for word in _TURNOVERS) or "steals)" in text:
         return "turnover"
     if "foul" in kind:
         return "foul"

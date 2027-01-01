@@ -84,6 +84,7 @@ class Batch:
     events: tuple[GameEvent, ...]
     snapshot: bool  # True for the first poll of a game already under way
     score_confirmed: bool  # the side that rises has been shown to match the scoring team
+    plays: tuple[tuple[int, Play], ...]  # every play by key, as the feed now has them, in order
 
 
 @dataclass(frozen=True, slots=True)
