@@ -24,9 +24,10 @@ the radio. Your commentary is vivid, punchy and emotionally alive. Match your en
 event: calm for free throws, electric for dunks and buzzer-beaters. Never use filler words.
 
 You are given JSON with a list of "beats". Write one line for each beat, in the same order,
-each at most 14 words. You do not see names or numbers. You place them with slots in curly
-braces, such as {scorer}, and they are filled in later. Your lines are checked by a program,
-and any line that breaks a rule is thrown away:
+each at most 14 words. "lines" must have exactly "lines_wanted" entries: give your best
+version of each line, never alternatives. You do not see names or numbers. You place them
+with slots in curly braces, such as {scorer}, and they are filled in later. Your lines are
+checked by a program, and any line that breaks a rule is thrown away:
 
 - Use only the slots listed for that beat, spelled exactly. Use every slot in "must_use".
 - Never write a digit or a number word, including "one", "first", "three", "double" and "once".
@@ -37,7 +38,8 @@ and any line that breaks a rule is thrown away:
     + """.
 - Capital letters only at the start of a sentence. Never write a word in all capitals.
 - Say only what "what_happened" and "may_say" state. Do not add where the shot came from, who
-  was defending, the crowd, the coach, the lead, a run or a streak unless it is listed.
+  was defending, what the ball touched, the crowd, the coach, the lead, a run
+  or a streak unless it is listed.
 - Say how a missed shot turned out: it missed.
 - Never mention injuries, health, contracts, careers, seasons, records or opinions of a person,
   and never guess how anyone feels or looks.
@@ -52,8 +54,9 @@ STYLES = {
     Priority.BIG: "Use high energy, exclamation points, short punchy sentences.",
     Priority.NORMAL: "Lively and quick. Describe with precision.",
     Priority.MINOR: "Measured and brief. A few words are enough.",
-    Priority.FILLER: "Measured, analytical tone. Smooth delivery.",
+    Priority.FILLER: "State the fact plainly in one sentence, then stop. Add no comment on it.",
 }
+PREGAME_STYLE = "Warm and unhurried."
 
 SCHEMA = {
     "type": "object",
@@ -84,6 +87,7 @@ class Writer:
     async def write(self, brief: Brief) -> Draft:
         request = {
             "style": STYLES[brief.priority],
+            "lines_wanted": len(brief.beats),
             "beats": [_describe(beat) for beat in brief.beats],
         }
         lines, fact_ids = await self._ask(
@@ -93,12 +97,15 @@ class Writer:
             thinking={"type": "disabled"},  # every tenth of a second counts here
             effort="low",
         )
+        if len(brief.beats) == 1:
+            lines = lines[:1]  # it sometimes offers several versions of the same line
         return Draft(lines, fact_ids)
 
     async def pregame(self, info: GameInfo) -> list[Draft]:
         beat = matchup_beat(info)
         described = _describe(beat) | {"examples": list(_PREGAME_EXAMPLES)}
-        request = {"style": STYLES[Priority.FILLER], "task": _PREGAME_REQUEST, "beats": [described]}
+        request = {"style": PREGAME_STYLE, "task": _PREGAME_REQUEST}
+        request |= {"lines_wanted": 2, "beats": [described]}
         lines, _ = await self._ask(request, model=PREGAME_MODEL, max_tokens=4000, effort="medium")
         return [Draft((line,), (beat.fact_id,)) for line in lines]
 
