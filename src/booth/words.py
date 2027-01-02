@@ -72,7 +72,7 @@ CLAIMS = {
         travel(?:s|ed|ling|ing)?"""
     ),
     "foul": _any(
-        """whistled; picks up; foul(?:s|ed)?; whistles?(?: blows?)?;
+        """whistled; picks up; play stops; foul(?:s|ed)?; whistles?(?: blows?)?;
         hack(?:s|ed)?; contact; flagrant; technical"""
     ),
     "rebound": _any(
@@ -85,8 +85,8 @@ CLAIMS = {
         com(?:es|ing) in; takes? a seat; sits?"""
     ),
     "timeout": _any(
-        """time-?outs?; want; time is called; burns?; regroup; stops? the clock; huddles?;
-        talk it over; break"""
+        """time-?outs?; they want to talk it over; play stops; want; time is
+        called; burns?; regroup; stops? the clock; huddles?; talk it over; break"""
     ),
     "period_end": _any(
         """end of; quarter is over; ends?; period is over; horn(?: sounds)?; is over"""
@@ -97,8 +97,8 @@ CLAIMS = {
         front; on top; (?:gives?|gave) .{0,30}the lead; lead change"""
     ),
     "leads": _any(
-        """leads?; leading; led; ahead; advantage; edge; in front; on top; up by; in control;
-        cushion; margin"""
+        """holds? the lead; leads?; leading; led; ahead; advantage; edge; in front; on top; up by;
+        in control; cushion; margin"""
     ),
     "ties": _any(
         """ties?; tied; level; even; evens; evened; all square; knotted; deadlock(?:ed)?;
@@ -157,7 +157,7 @@ IMPLIED = {
 
 # Descriptions that need the same words in the feed's own text.
 DETAILS = {
-    "driving": _any("driving; drives?; drove"),
+    "driving": _any("driving; drives? hard; drives?; drove"),
     "cutting": _any("cutting; cuts?"),
     "running": _any("running; on the (?:run|move)"),
     "alley oop": _any("alley[ -]oop; oop; lob(?:s|bed)?"),
@@ -206,9 +206,9 @@ VOCABULARY = frozenset(
     """a about ah all an and are as at authority away ball bang basket beautiful beauty been
     believe below big boom but by call called calls can come comes down emphatic everyone
     fantastic fine floor for from game get gets glad go goes going goodness gorgeous got
-    grabs great had has have heads hear here how huge i in incredible into is it its joined
-    just last left let like look lovely massive my nice now of off oh on out picture play
-    power powerful pulls ready rises sensational shot sight so spectacular stay style superb
-    take takes thank that the then there this thunderous time to together up us way we
+    grabs great had has have heads hear hello here how huge i in incredible into is it its joined
+    joining just last left let like look lovely massive my nice now of off oh on out picture play
+    power powerful pulls ready rises sensational shot sight smooth so spectacular stay style superb
+    take takes thank thanks that the then there this thunderous time to together up us way we
     welcome well what when with wow yes you your""".split()
 )

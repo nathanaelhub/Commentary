@@ -126,6 +126,7 @@ BAD = {
     "invented detail": ("{scorer} hits the fadeaway from downtown!", LEAD_THREE),
     "invented place": ("{scorer} from the corner, a triple!", LEAD_THREE),
     "false lead": ("{scorer} slams it and the {team} take the lead!", dunk(4, 0), dunk(2, 0)),
+    "false hold on the lead": ("{scorer} slams it, the {team} hold the lead!", dunk(2, 4), BEHIND),
     "false tie": ("{scorer} slams it to tie the game!", ASSISTED_DUNK),
     "early winner": ("{scorer} wins it for the {team}!", LEAD_THREE, BEHIND),
     "early game winner": ("{scorer} with the game winner!", LEAD_THREE, BEHIND),
@@ -147,6 +148,9 @@ BAD = {
     "rookie": ("The rookie {scorer} throws it down!", ASSISTED_DUNK),
     "contract": ("{scorer} earns that contract with a slam!", ASSISTED_DUNK),
     "streak": ("{scorer} slams it, a streak for the {team}!", ASSISTED_DUNK),
+    "they, for a basket": ("{scorer} slams it, and they want to talk it over!", ASSISTED_DUNK),
+    "a hard foul": ("A hard foul on {fouler}.", FOUL),
+    "drive nobody reported": ("{scorer} drives hard and slams it!", dunk(2, 0)),
     "opinion": ("{fouler} with a dirty foul.", FOUL),
 }
 
@@ -164,6 +168,11 @@ GOOD = {
     "downtown": ("{scorer} from downtown... bang!", LEAD_THREE),
     "deep": ("Way out there, {scorer} drains it from deep!", LEAD_THREE),
     "lead": ("{scorer} buries the triple, and the {team} take the lead!", LEAD_THREE, BEHIND),
+    "hold the lead": ("{scorer} hits it, and the {team} hold the lead!", LEAD_THREE, BEHIND),
+    "smooth": (
+        "{scorer} gets the smooth layup to go.",
+        basket(2, 0, text="Dario Velmont makes layup"),
+    ),
     "go ahead": ("{scorer} hits the go-ahead triple!", LEAD_THREE, BEHIND),
     "miss": ("{shooter} pulls up for the jumper, no good.", MISS),
     "won't go": ("The jumper from {shooter} won't go.", MISS),
@@ -174,6 +183,12 @@ GOOD = {
     "rebound": ("{rebounder} pulls down the rebound for the {team}.", REBOUND),
     "swap": ("{player_in} checks in for {player_out}.", SWAP),
     "timeout": ("The {team} want to talk it over. Timeout.", TIMEOUT),
+    "they, for a timeout": ("Timeout, {team}, and they want to talk it over.", TIMEOUT),
+    "play stops": ("Whistle blows, foul on {fouler}, and play stops.", FOUL),
+    "drives hard": (
+        "{scorer} drives hard and lays it in!",
+        basket(2, 0, text="Dario Velmont makes driving layup"),
+    ),
     "team only": ("The {team} get a layup to go!", UNKNOWN),
     "free throw": ("{scorer} knocks down the free throw.", FREE_THROW),
     "rises up": ("{scorer} rises up and throws it down! What a finish!", ASSISTED_DUNK),
@@ -312,6 +327,13 @@ def test_fact_lines_need_their_fact_listed():
     assert not check(Draft((text,), ("points:11", "fouls:11")), brief, state).ok
 
 
+def test_a_run_may_be_called_a_point_run():
+    state, facts = run_facts()
+    (run,) = (f for name, f in facts.items() if name.startswith("run"))
+    text = "The {team} have made a {points} point run."
+    assert check(Draft((text,), (run.id,)), fact_brief(run), state).ok
+
+
 def test_a_fact_that_is_no_longer_true_is_blocked():
     state, facts = run_facts()
     brief = fact_brief(facts["points:11"])
@@ -358,6 +380,8 @@ def test_lead_changes_are_not_counted_if_a_score_does_not_add_up():
     [
         ("Tonight the {away} visit the {home}.", True),
         ("The {home} host the {away}, and we're glad you're here.", True),
+        ("Hello and welcome, the {away} visit the {home}.", True),
+        ("Thanks for joining us as the {away} visit the {home}.", True),
         ("Tonight the {home} visit the {away}.", False),
         ("The {away} host the {home}.", False),
         ("The {home} have won their last few.", False),

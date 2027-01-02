@@ -56,7 +56,7 @@ _ONLY_WHERE = {
     "player_out": (r"\b(?:for|replaces|replacing|spells|relieves)$", _LEAVES),
     "beaten": (_BEATEN, _NEVER),
     "clock": (_NEVER, r"^ (?:left|to go|to play|remaining)\b"),
-    "points": (_NEVER, r"^ (?:points|unanswered|to nothing)\b"),
+    "points": (_NEVER, r"^ (?:points?|unanswered|to nothing)\b"),
     "fouls": (_NEVER, r"^ fouls\b"),
     "changes": (_NEVER, r"^ lead changes\b"),
     "drought": (r"\b(?:for|been)$", _NEVER),

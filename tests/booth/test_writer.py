@@ -1,4 +1,5 @@
 import json
+from dataclasses import replace
 from types import SimpleNamespace
 
 import anthropic
@@ -42,6 +43,22 @@ async def test_live_request_is_fast_and_structured():
     assert request["output_config"]["effort"] == "low"
     assert request["output_config"]["format"]["type"] == "json_schema"
     assert not {"temperature", "top_p", "top_k"} & request.keys()
+
+
+async def test_several_versions_of_one_line_become_the_first():
+    answer = {"lines": ["{scorer} scores!", "It is good for {scorer}!"], "fact_ids": []}
+    client = FakeClient(json.dumps(answer))
+    assert (await Writer(client).write(brief())).texts == ("{scorer} scores!",)
+    assert json.loads(client.calls[0]["messages"][0]["content"])["lines_wanted"] == 1
+
+
+async def test_extra_lines_for_several_plays_are_left_for_the_check_to_refuse():
+    """Nobody can tell which play each line belongs to, so none of them may be picked."""
+    one = brief()
+    two = replace(one, beats=one.beats * 2)
+    client = FakeClient('{"lines": ["a", "b", "c"], "fact_ids": []}')
+    assert (await Writer(client).write(two)).texts == ("a", "b", "c")
+    assert json.loads(client.calls[0]["messages"][0]["content"])["lines_wanted"] == 2
 
 
 async def test_pregame_uses_opus_without_a_thinking_setting():
