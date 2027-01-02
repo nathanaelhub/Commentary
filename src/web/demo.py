@@ -152,7 +152,18 @@ class Demo:
         now = self._clock.now()
         keys = (play,) if play_keys is None else play_keys
         return Line(
-            next(self._ids), speaker, text, priority, keys, now, now + 5, source, fact_ids, check
+            next(self._ids),
+            speaker,
+            text,
+            priority,
+            keys,
+            now,
+            now + 5,
+            source,
+            fact_ids,
+            check,
+            play_texts=tuple(f"Invented play {key}" for key in keys),
+            facts=fact_ids,
         )
 
     async def _say(self, *args, excitement: float, cut_after: float | None = None, **kwargs):

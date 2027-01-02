@@ -3,16 +3,15 @@
 A live AI radio booth for NBA games: pick a game, and two AI announcers call it from
 the play-by-play data.
 
-**This is being rebuilt.** The first version read a hand-typed list of plays and used a
-voice service that has since closed. The new version will follow real games. Today only
-the text demo runs.
+**In progress.** It calls a whole invented game from start to finish. It has not yet called
+a real one, and the final voices are still being chosen.
 
 - [Design](docs/superpowers/specs/2026-12-28-live-radio-booth-design.md)
 - [Build plan](docs/superpowers/plans/2026-12-30-live-radio-booth.md)
 
 ## Stack
 
-Python 3.13, FastAPI, Claude for the words. The voice is chosen by a listening test.
+Python 3.13, FastAPI, Claude for the words. The voice is being chosen by a listening test.
 
 ## Run
 
@@ -20,8 +19,27 @@ Needs [uv](https://docs.astral.sh/uv/).
 
 ```bash
 bash setup.sh
-uv run python main.py    # text demo, no keys
+uv run python -m src.app
 ```
+
+Open http://127.0.0.1:8123, choose a game and press Start. With no keys you get an
+invented game, ready-made lines and silent announcers. Keys go in `.env`:
+
+| Key | Adds |
+|---|---|
+| `ANTHROPIC_API_KEY` | Lines written by Claude |
+| `BALLDONTLIE_API_KEY` | Today's NBA games |
+| `INWORLD_API_KEY` or `ELEVENLABS_API_KEY` | A hosted voice: `--voice inworld` or `--voice elevenlabs` |
+
+A free voice runs on an Apple silicon Mac (a 4.5 GB download the first time):
+
+```bash
+uv run --with mlx-audio==0.6.13 --with mlx==0.32.5 python -m src.app --voice qwen
+```
+
+`--replay FOLDER` offers only that recording, and `--live GAME_ID` only that game.
+`--replay FOLDER --rate 10` runs ten times faster, without sound. Each game leaves a record
+in `logs/`: what the feed said, what was spoken and why.
 
 ## Record a game
 

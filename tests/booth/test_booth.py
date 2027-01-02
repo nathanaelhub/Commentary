@@ -201,10 +201,15 @@ async def test_overturned_basket_is_corrected_with_the_score():
 
 async def test_a_corrected_score_is_said_once():
     first, second = basket(1, 0, 2), basket(3, 0, clock=280.0)
+    fixed = basket(2, 0)
     show = Show(
         batch(new(1, first), at=0.0),
         batch(new(2, second), at=6.0),
-        batch(changed(1, basket(2, 0), first), at=20.0),
+        # The feed only reports the first play affected, but its list has every new score.
+        replace(
+            batch(changed(1, fixed, first), at=20.0),
+            plays=((1, fixed), (2, basket(4, 0, clock=280.0))),
+        ),
     )
     await show.go(60.0)
     corrections = [line.text for _, line in show.sink.aired() if line.source == "correction"]

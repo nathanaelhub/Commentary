@@ -33,6 +33,10 @@ class ReplayFeed:
         self._saved = saved
         self._state = self._info.state
 
+    def describe_finished(self) -> GameInfo:
+        """The game as it is today, for a list of games to choose from."""
+        return game_info(self._saved, "final", "arrival")
+
     async def info(self) -> GameInfo:
         return game_info(self._saved, self._state, "arrival")
 

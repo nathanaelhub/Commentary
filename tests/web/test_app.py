@@ -230,3 +230,20 @@ async def test_real_server_drops_a_browser_that_stops_reading(hub, booth):
         slow.transport.abort()
         server.cancel()
         await asyncio.gather(server, return_exceptions=True)
+
+
+@pytest.mark.parametrize(
+    "headers", ({"origin": "https://evil.example"}, {"sec-fetch-site": "cross-site"})
+)
+def test_another_website_cannot_use_up_the_feed_allowance(headers):
+    asked = []
+
+    async def list_games():
+        asked.append(1)
+        return []
+
+    app = create_app(Hub(), list_games, None, None)
+    with TestClient(app, base_url=f"http://{HOST}") as client:
+        assert client.get("/api/games", headers=headers).status_code == 403
+        assert not asked
+        assert client.get("/api/games", headers={"sec-fetch-site": "same-origin"}).is_success

@@ -26,6 +26,8 @@ DELIVERY = {
     Priority.BIG: "Shout with huge excitement, loud and fast, like a radio announcer on a big play."
 }
 
+_WARM_UP = Line(0, "play_by_play", "Welcome in.", Priority.NORMAL, (), 0, None, "template", (), "")
+
 
 def load_model() -> Any:
     """Load the model, downloading it (about 4.5 GB) the first time."""
@@ -48,9 +50,13 @@ class QwenVoice(StreamingVoice):
         self._one_line = asyncio.Lock()
 
     async def prepare(self) -> None:
-        """Load the model ahead of the first line, which would otherwise wait for it."""
+        """Load the model and say something unheard, or the first line starts seconds late."""
         async with self._one_line:
+            if self._model is not None:
+                return
             await self._ready()
+        async for _ in self._pcm(_WARM_UP):
+            pass
 
     async def _ready(self) -> None:
         if self._model is None:

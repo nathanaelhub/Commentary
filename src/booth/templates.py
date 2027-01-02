@@ -18,6 +18,7 @@ from src.types import Priority
 
 NO_REPEAT_SECONDS = 300.0
 LONG_AGO_SECONDS = 45.0
+MOST_IN_A_RECAP = 3
 
 _ANY_BASKET = (
     "{scorer} hits it at the buzzer!",
@@ -302,7 +303,7 @@ class Phrasebook:
             for key, _ in state.plays()
             if key in wanted and (beat := play_beat(state, key, current=False))
         ]
-        beats = [b for b in beats if b.kind in RECAPS]
+        beats = [b for b in beats if b.kind in RECAPS][-MOST_IN_A_RECAP:]
         if not beats:
             return None
         first = _FIRST if now - happened_at < LONG_AGO_SECONDS else _FIRST_LONG_AGO

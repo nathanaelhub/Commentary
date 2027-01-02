@@ -22,6 +22,7 @@ from tests.booth.helpers import (
     dunk,
     invented_game,
     invented_info,
+    listed,
     new,
     play,
     removed,
@@ -35,7 +36,7 @@ THREE = "Dario Velmont makes three point jumper"
 def priority(what, *earlier, confirmed=True):
     state = GameState(INFO)
     events = [new(i, p) for i, p in enumerate([*earlier, what], 1)]
-    state.apply(batch(*events, confirmed=confirmed))
+    state.apply(listed(state, batch(*events, confirmed=confirmed)))
     return classify(events[-1], state)
 
 
@@ -90,7 +91,7 @@ def test_one_line_per_batch_naming_every_big_play():
         new(3, play("Tobin Ashgrove personal foul", "Personal Foul", order=3, clock=280.0)),
         new(4, dunk(4, 0, text="Tobin Ashgrove makes dunk", order=4, clock=270.0)),
     ]
-    (brief,) = director.next(batch(*events, at=100.0))
+    (brief,) = director.next(listed(director.state, batch(*events, at=100.0)))
     assert brief.play_keys == (2, 4)
     assert (brief.priority, brief.expires_at) == (BIG, 108.0)
 
@@ -102,34 +103,39 @@ def test_without_a_big_play_the_last_basket_leads():
         new(2, play("Tobin Ashgrove personal foul", "Personal Foul", order=2, clock=280.0)),
         new(3, play("Dario Velmont defensive rebound", "Defensive Rebound", order=3, clock=270.0)),
     ]
-    (brief,) = director.next(batch(*events, at=100.0))
+    (brief,) = director.next(listed(director.state, batch(*events, at=100.0)))
     assert (brief.play_keys, brief.expires_at) == ((1,), 105.0)
 
 
 def test_joining_sets_the_scene_and_calls_nothing():
     director = Director(INFO)
-    (brief,) = director.next(batch(new(1, dunk(2, 0)), snapshot=True))
+    (brief,) = director.next(listed(director.state, batch(new(1, dunk(2, 0)), snapshot=True)))
     assert brief.play_keys == ()
     assert [b.kind for b in brief.beats] == ["scene"]
 
 
 def test_an_unknown_play_is_met_with_silence():
-    assert Director(INFO).next(batch(new(1, play("Something odd", "Mystery")))) == []
+    assert (
+        Director(INFO).next(
+            listed(GameState(INFO), batch(new(1, play("Something odd", "Mystery"))))
+        )
+        == []
+    )
 
 
 def test_a_score_fix_never_calls_an_old_play_again():
     director = Director(INFO)
     first = basket(2, 0)
-    director.next(batch(new(1, first)))
-    assert director.next(batch(changed(1, basket(1, 0, 2), first))) == []
-    assert director.next(batch(removed(1, first))) == []
+    director.next(listed(director.state, batch(new(1, first))))
+    assert director.next(listed(director.state, batch(changed(1, basket(1, 0, 2), first)))) == []
+    assert director.next(listed(director.state, batch(removed(1, first)))) == []
 
 
 def test_a_miss_that_becomes_a_dunk_is_called():
     director = Director(INFO)
     miss = play("Dario Velmont misses dunk", "Dunk Shot")
-    director.next(batch(new(1, miss)))
-    (brief,) = director.next(batch(changed(1, dunk(2, 0), miss), at=9.0))
+    director.next(listed(director.state, batch(new(1, miss))))
+    (brief,) = director.next(listed(director.state, batch(changed(1, dunk(2, 0), miss), at=9.0)))
     assert (brief.play_keys, brief.priority, brief.expires_at) == ((1,), BIG, 17.0)
 
 
@@ -137,13 +143,13 @@ def test_game_winner_only_after_final():
     director = Director(INFO)
     level = basket(100, 100, team_id=2, period=4, clock=20.0, order=1)
     shot = basket(103, 100, 3, THREE, period=4, clock=0.4, order=2)
-    (called,) = director.next(batch(new(1, level), new(2, shot)))
+    (called,) = director.next(listed(director.state, batch(new(1, level), new(2, shot))))
     assert not called.beats[-1].claims & {"final", "game_winner"}
     end = play(
         "End of Game", "End Game", period=4, clock=0.0, home_score=103, away_score=100, order=3,
         team_id=None,
     )  # fmt: skip
-    (final,) = director.next(batch(new(3, end)))
+    (final,) = director.next(listed(director.state, batch(new(3, end))))
     beat = final.beats[-1]
     assert {"final", "game_winner"} <= beat.claims
     assert (beat.slots["winner"], beat.slots["hero"]) == ("Herons", "Velmont")
@@ -152,7 +158,7 @@ def test_game_winner_only_after_final():
 def test_filler_moves_on_to_a_fresh_fact():
     director = Director(INFO)
     plays = [basket(2 * i, 0, clock=600.0 - 20 * i, order=i) for i in range(1, 5)]
-    director.next(batch(*(new(i, p) for i, p in enumerate(plays, 1))))
+    director.next(listed(director.state, batch(*(new(i, p) for i, p in enumerate(plays, 1)))))
     seen = []
     while brief := director.filler(now=10.0):
         assert (brief.priority, brief.speaker) == (FILLER, "colour")
@@ -162,7 +168,7 @@ def test_filler_moves_on_to_a_fresh_fact():
 
 def test_no_filler_while_the_score_is_unconfirmed():
     director = Director(INFO)
-    director.next(batch(new(1, basket(20, 0)), confirmed=False))
+    director.next(listed(director.state, batch(new(1, basket(20, 0)), confirmed=False)))
     assert director.filler(now=10.0) is None
 
 

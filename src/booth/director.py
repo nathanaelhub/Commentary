@@ -16,6 +16,7 @@ from src.types import Batch, GameEvent, GameInfo, Priority
 EXPIRES_AFTER = {Priority.BIG: 8.0, Priority.NORMAL: 5.0, Priority.MINOR: 3.0}
 SCENE_EXPIRES_AFTER = 8.0
 FACT_REST_SECONDS = 300.0
+MOST_BIG_PLAYS = 3  # in one line; after an outage there could be many more
 
 
 class Director:
@@ -52,7 +53,9 @@ class Director:
         return self._brief(beats, priority, brief.arrived_at)
 
     def filler(self, now: float) -> Brief | None:
-        """One fact the listener hasn't just heard."""
+        """One fact the listener hasn't just heard. The game's last word is its result."""
+        if any(kind_of(play) == "game_end" for _, play in self.state.plays()):
+            return None
         for fact in fact_sheet(self.state):
             if now - self._told.get(fact.id, -math.inf) >= FACT_REST_SECONDS:
                 self._told[fact.id] = now
@@ -72,6 +75,7 @@ class Director:
         top = max(priority for priority, _ in ranked)
         if top == Priority.BIG:
             beats = [b for p, b in ranked if p == Priority.BIG or b.kind == "game_end"]
+            beats = beats[-MOST_BIG_PLAYS:]
         else:
             best = [b for p, b in ranked if p == top]
             final = [b for b in best if b.kind == "game_end"]

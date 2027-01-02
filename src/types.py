@@ -84,6 +84,7 @@ class Batch:
     events: tuple[GameEvent, ...]
     snapshot: bool  # True for the first poll of a game already under way
     score_confirmed: bool  # the side that rises has been shown to match the scoring team
+    plays: tuple[tuple[int, Play], ...]  # every play by key, as the feed now has them, in order
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,6 +101,8 @@ class Line:
     source: Literal["model", "template", "recap", "correction"]
     fact_ids: tuple[str, ...]
     check: str  # the fact-check result, in words, for the page
+    play_texts: tuple[str, ...] = ()  # the feed's own words for each play, when written
+    facts: tuple[str, ...] = ()  # each fact in words, in the order of `fact_ids`
 
 
 @dataclass(frozen=True, slots=True)

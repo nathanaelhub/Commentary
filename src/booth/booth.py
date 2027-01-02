@@ -62,6 +62,8 @@ class Booth:
         self._colour: asyncio.Task | None = None  # filler or pregame notes being written
         self._board: Scoreboard | None = None
         self._writer_ok = True
+        self._feed_ok = True
+        self._last_called: int | None = None  # the latest play called live
 
     async def run(self) -> None:
         """Call the game until the feed ends and the last line has been spoken."""
@@ -105,12 +107,24 @@ class Booth:
             self._said = self._said.corrected(self._director.state)
         else:
             self._said = self._said.after(brief, draft, self._director.state)
+        if line.source in ("model", "template") and brief.play_keys:
+            self._last_called = brief.play_keys[-1]
 
     def failed(self, line: Line) -> None:
         self._said = self._said_before
         self._review_said()
 
+    def overtaken(self) -> list[Line]:
+        """Queued lines for plays before the last one called. Scores must not run backwards."""
+        return [i for i in self.scheduler.unspoken() if self._is_overtaken(self._made[i.id][0])]
+
+    def _is_overtaken(self, brief: Brief) -> bool:
+        last = self._last_called
+        return last is not None and self._director.state.is_before(brief.play_keys, last)
+
     def on_quiet(self) -> None:
+        if not self._feed_ok:  # the score may have moved on
+            return
         busy = self._writing or (self._colour and not self._colour.done())
         if not busy and (brief := self._director.filler(self._clock.now())):
             self._colour = self._tasks.create_task(self._put_into_words(brief))
@@ -121,16 +135,21 @@ class Booth:
         try:
             async for item in self._feed.batches():
                 if isinstance(item, Batch):
+                    # Lineups come out after tip-off, and can add names.
+                    self._director.state.info = await self._feed.info()
                     await self._take_in(item)
                 else:
+                    self._feed_ok = item.ok
+                    if not item.ok:
+                        self._stop_colour()
+                        await self.scheduler.withdraw(self._filler())
                     await self._sink.send(item)
         except Exception:
             await self._sink.send(Status("feed", False, "The feed has stopped."))
 
     async def _take_in(self, batch: Batch) -> None:
-        if not batch.events:
-            return
-        self._stop_colour()
+        if batch.events:
+            self._stop_colour()
         briefs = self._director.next(batch)
         # Settle every spoken and unspoken claim before anything else can run.
         self._review_said()
@@ -150,6 +169,9 @@ class Booth:
         state = self._director.state
         wrong = self._said.wrong_plays(state) or self._said.score_is_wrong(state)
         self.scheduler.owe_correction(bool(wrong))
+
+    def _filler(self) -> list[Line]:
+        return [i for i in self.scheduler.unspoken() if i.priority == Priority.FILLER]
 
     def _stale_lines(self) -> list[Line]:
         """Queued lines that must go: filler, and any the feed no longer agrees with."""
@@ -192,6 +214,10 @@ class Booth:
         state = self._director.state
         draft = await self._ask_writer(brief)
         while brief:
+            if self._is_overtaken(brief):
+                if brief.priority == Priority.BIG:
+                    self.scheduler.owe(brief.play_keys, brief.arrived_at)
+                return
             if out_of_date(brief, state):
                 brief = self._director.rebrief(brief)
                 continue
@@ -200,7 +226,8 @@ class Booth:
                 return
             texts = self._made[line.id][1].texts
             if await self.scheduler.add(
-                line, lambda b=brief, t=texts: not out_of_date(b, state, t)
+                line,
+                lambda b=brief, t=texts: not (out_of_date(b, state, t) or self._is_overtaken(b)),
             ):
                 return
             draft = None  # the feed changed again, so don't risk another wait
@@ -259,6 +286,10 @@ class Booth:
             source=source,
             fact_ids=phrase.draft.fact_ids,
             check=phrase.reason + note,
+            play_texts=tuple(
+                p.text for k in brief.play_keys if (p := self._director.state.play(k))
+            ),
+            facts=tuple(fact.in_words() for fact in brief.facts),
         )
         self._made[line.id] = (brief, phrase.draft)
         return line

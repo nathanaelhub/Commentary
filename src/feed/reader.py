@@ -62,7 +62,9 @@ class PollReader:
         events = self._differ.update(plays, unreadable)
         if events or self._sides.confirmed != self._confirmed:
             self._confirmed = self._sides.confirmed
-            heard.append(Batch(poll.arrived_at, tuple(events), snapshot, self._confirmed))
+            heard.append(
+                Batch(poll.arrived_at, tuple(events), snapshot, self._confirmed, self._differ.plays)
+            )
         return heard
 
     def _trouble(self, message: str) -> list[Batch | Status]:

@@ -9,7 +9,7 @@ from src.booth.check import check
 from src.booth.director import Director
 from src.booth.templates import RECAPS, TEMPLATES, Phrasebook, sentences
 from src.types import Priority
-from tests.booth.helpers import INFO, basket, batch, dunk, new, play
+from tests.booth.helpers import INFO, basket, batch, dunk, listed, new, play
 from tests.booth.test_check import (
     ASSISTED_DUNK,
     BEHIND,
@@ -150,13 +150,13 @@ def test_facts_and_scene_and_final_have_templates():
     director = Director(INFO)
     plays = [basket(2 * i, 0, clock=600.0 - 20 * i, order=i) for i in range(1, 9)]
     events = [new(i, p) for i, p in enumerate(plays, 1)]
-    (scene,) = director.next(batch(*events, snapshot=True))
+    (scene,) = director.next(listed(director.state, batch(*events, snapshot=True)))
     book = Phrasebook()
     assert "Herons 16, Comets 0" in book.compose(scene, director.state, now=0.0).text
     while brief := director.filler(now=0.0):
         assert book.compose(brief, director.state, now=0.0), brief.facts
     end = play("End of Game", "End Game", period=4, clock=0.0, home_score=16, order=99)
-    (final,) = director.next(batch(new(99, end)))
+    (final,) = director.next(listed(director.state, batch(new(99, end))))
     assert "Herons" in book.compose(final, director.state, now=0.0).text
 
 

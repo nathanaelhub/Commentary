@@ -58,17 +58,23 @@ def compare(before: list[Play], after: list[Play]) -> Diff:
 
 
 def _pair_moved_edits(diff: Diff, left_over: dict[int, Play]) -> None:
-    """Find plays edited and renumbered in one go: same type at the very same instant."""
+    """Find plays edited and renumbered in one go, by the instant they happened."""
     for play in list(diff.new):
         same = [
             old
             for old in left_over.values()
             if play.wallclock is not None
-            and (old.period, old.type, old.wallclock) == (play.period, play.type, play.wallclock)
+            and (old.period, old.wallclock) == (play.period, play.wallclock)
+            and (old.type == play.type or _same_basket(old, play))
         ]
         if len(same) == 1:
             diff.matched.append((left_over.pop(same[0].order), play))
             diff.new.remove(play)
+
+
+def _same_basket(old: Play, new: Play) -> bool:
+    """A jumper relabelled as a layup, say. Two baskets for one team can't share an instant."""
+    return old.scoring and new.scoring and old.team_id == new.team_id
 
 
 def _content(play: Play) -> tuple:
